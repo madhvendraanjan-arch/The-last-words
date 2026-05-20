@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | The Last Words</title>
+    <link rel="stylesheet" href="styles.css?v=33">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style id="paperThemeStyles">
+        .paper-theme textarea {
+            background-image: url('paper_texture.png') !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            border: 2px solid #9c8c74 !important;
+            color: #000000 !important;
+            font-weight: 900 !important; 
+            font-family: 'Dancing Script', 'Inter', cursive !important;
+            font-size: 2rem !important;
+            line-height: 1.8 !important;
+            padding: 4rem 3.5rem !important;
+            border-radius: 4px !important;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.3) !important;
+            flex: 1 !important;
+            min-height: 400px !important;
+            max-height: 500px !important;
+            overflow-y: auto !important;
+            resize: none !important;
+            text-shadow: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <img src="logo.png" alt="The Last Words Logo"
+                    style="height: auto; width: auto; max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;">
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchSection('overview')">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </a>
+                <a class="nav-item" onclick="switchSection('will')">
+                    <i class="fa-solid fa-file-signature"></i> Legal Will
+                </a>
+                <a class="nav-item" onclick="switchSection('banking')">
+                    <i class="fa-solid fa-building-columns"></i> Banking & Finance
+                </a>
+                <a class="nav-item" onclick="switchSection('investments')">
+                    <i class="fa-solid fa-chart-line"></i> Investments
+                </a>
+                <a class="nav-item" onclick="switchSection('properties')">
+                    <i class="fa-solid fa-house-chimney"></i> Properties & Assets
+                </a>
+                <a class="nav-item" onclick="switchSection('liabilities')">
+                    <i class="fa-solid fa-scale-unbalanced"></i> Loans & Insurance
+                </a>
+                <a class="nav-item" onclick="switchSection('digital')">
+                    <i class="fa-brands fa-google"></i> Digital & Emails
+                </a>
+                <a class="nav-item" onclick="switchSection('heirs')">
+                    <i class="fa-solid fa-users"></i> Legal Heirs
+                </a>
+                <a class="nav-item" onclick="switchSection('lastwords')">
+                    <i class="fa-solid fa-microphone-lines"></i> The Last Words
+                </a>
+
+                <div style="margin-top: auto;">
+                    <a class="nav-item" href="index.html" style="color: #ef4444;" onclick="sessionStorage.clear(); localStorage.removeItem('user_email');">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Lock Vault
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="topbar">
+                <div class="search-bar">
+                    <h3 id="greeting">Welcome to your secure vault, User.</h3>
+                </div>
+                <div class="user-profile" style="display: flex; gap: 1.5rem; align-items: center;">
+                    <div class="avatar"
+                        style="width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, #8b0000, #00008b); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="section-header">
+                    <div>
+                        <h2>Vault Overview</h2>
+                        <p>A summary of all your secured digital and physical assets.</p>
+                    </div>
+                </div>
+                <div class="data-grid">
+                    <div class="data-card overview-card" onclick="switchSection('banking')">
+                        <div class="card-icon"><i class="fa-solid fa-building-columns"></i></div>
+                        <h4>Financial Assets</h4>
+                        <div class="data-value">3 Bank Accounts</div>
+                        <div class="data-value">2 Fixed Deposits</div>
+                        <div class="data-value sec">Equities Portfolio Linked</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.4rem 0.8rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.85rem; cursor:pointer; width:100%;"
+                                onclick="event.stopPropagation(); switchSection('banking')">View Details <i
+                                    class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="switchSection('properties')">
+                        <div class="card-icon"><i class="fa-solid fa-house"></i></div>
+                        <h4>Properties</h4>
+                        <div class="data-value">1 Immovable (House)</div>
+                        <div class="data-value sec">2 Movable (Vehicles)</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.4rem 0.8rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.85rem; cursor:pointer; width:100%;"
+                                onclick="event.stopPropagation(); switchSection('properties')">View Details <i
+                                    class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="switchSection('liabilities')">
+                        <div class="card-icon"><i class="fa-solid fa-file-contract"></i></div>
+                        <h4>Insurance & Liabilities</h4>
+                        <div class="data-value">1 Term Life Insurance</div>
+                        <div class="data-value sec">1 Home Loan Active</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.4rem 0.8rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.85rem; cursor:pointer; width:100%;"
+                                onclick="event.stopPropagation(); switchSection('liabilities')">View Details <i
+                                    class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="switchSection('digital')">
+                        <div class="card-icon"><i class="fa-brands fa-google"></i></div>
+                        <h4>Digital Accounts</h4>
+                        <div class="data-value">2 Email Accounts (Google, Outlook)</div>
+                        <div class="data-value sec">1 Password Manager Master-key</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.4rem 0.8rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.85rem; cursor:pointer; width:100%;"
+                                onclick="event.stopPropagation(); switchSection('digital')">View Details <i
+                                    class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="switchSection('investments')">
+                        <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <h4>Investments</h4>
+                        <div class="data-value">1 Demat Account</div>
+                        <div class="data-value sec">1 Trading Account Linked</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.4rem 0.8rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.85rem; cursor:pointer; width:100%;"
+                                onclick="event.stopPropagation(); switchSection('investments')">View Details <i
+                                    class="fa-solid fa-arrow-right" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Will Section -->
+            <section id="will" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Legal Will</h2>
+                        <p>Document your legally binding will and designate your executors.</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-bottom: 2rem; max-width: 33%; margin-left: auto; margin-right: auto;">
+                    <h3><i class="fa-solid fa-pen-nib"></i> Declare Your Will</h3>
+                    <form class="will-form" style="margin-top: 1.5rem;" onsubmit="saveData(event, 'will')">
+                        <div class="form-group">
+                            <label>Designated Executor (Optional)</label>
+                            <input type="text" placeholder="Full Name of Executor">
+                        </div>
+                        <div class="form-group">
+                            <label>Additional Legal Context (Optional)</label>
+                            <textarea rows="6"
+                                placeholder="Express your funeral arrangements or distribution thoughts..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Drafted Will / Testaments (PDF/JPEG)</label>
+                            <input type="file" accept=".pdf, .jpeg, .jpg"
+                                style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;">
+                        </div>
+                        <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="submit" class="btn-primary" style="flex: 1;">Sign & Cryptographically Save</button>
+                            <button type="button" class="btn-secondary cancel-edit-btn" style="display: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;" onclick="cancelEdit('will')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Banking Section -->
+            <section id="banking" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Banking & Financial Depositories</h2>
+                        <p>Manage bank accounts, FDs, ETFs, Equities, and Bank Lockers (Gold/Jewelry).</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="bankingList">
+                    <div class="data-card btn-add" onclick="openAddModal('banking')">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Financial Record</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>State Bank of India</h4>
+                        <div class="data-value">Savings Account</div>
+                        <div class="data-value sec">A/C: 3201****</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('banking', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>HDFC Bank Ldt.</h4>
+                        <div class="data-value">Fixed Deposit (FD)</div>
+                        <div class="data-value sec">A/C: 8820****</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('banking', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+            </section>
+
+            <!-- Investments Section -->
+            <section id="investments" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Investment Portfolios</h2>
+                        <p>Track Demat accounts, Trading accounts, and linked Mobile Numbers.</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="investmentList">
+                    <div class="data-card btn-add" onclick="openAddModal('investment')">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Investment Profile</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Zerodha Broking</h4>
+                        <div class="data-value">Demat Account</div>
+                        <div class="data-value sec">Mobile: +91 9876543210</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('investment', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Groww</h4>
+                        <div class="data-value">Trading Account</div>
+                        <div class="data-value sec">Mobile: +91 9123456780</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('investment', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Properties Section -->
+            <section id="properties" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Properties & Tangible Assets</h2>
+                        <p>Immovable properties, land, vehicles, and valuables.</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="propertyList">
+                    <div class="data-card btn-add" onclick="openAddModal('property')">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Property/Asset</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Immovable (Real Estate)</h4>
+                        <div class="data-value">3BHK Apartment in Grand Square</div>
+                        <div class="data-value sec">Reg: DL-4299****</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('property', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Liabilities Section -->
+            <section id="liabilities" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Insurance & Liabilities</h2>
+                        <p>Store Life/Term/Health Insurance, Bonds, and Active Loans.</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="liabilityList">
+                    <div class="data-card btn-add" onclick="openAddModal('liability')">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Insurance/Loan</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Term Life Insurance</h4>
+                        <div class="data-value">Life Insurance Corporation (LIC)</div>
+                        <div class="data-value sec">Policy: 9942XXXX</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('liability', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Digital Assets Section -->
+            <section id="digital" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Digital Credentials</h2>
+                        <p>Google accounts, crypto wallets, and secure logins.</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="digitalList">
+                    <div class="data-card btn-add" onclick="openAddModal('digital')">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Digital Account</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Google Account</h4>
+                        <div class="data-value">primary.user@gmail.com</div>
+                        <div class="data-value sec">Credentials Encrypted</div>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('digital', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Heirs Section -->
+            <section id="heirs" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Legal Heirs & Beneficiaries</h2>
+                        <p>Specify the individuals who will receive access to this vault according to specified
+                            conditions.</p>
+                    </div>
+                </div>
+                <div class="data-grid" id="heirsList">
+                    <div class="data-card btn-add" onclick="openAddModal('heir')">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Add Legal Heir</span>
+                    </div>
+                    <div class="data-card overview-card" onclick="openInfoModal(this)">
+                        <div class="card-icon"><i class="fa-solid fa-check-circle" style="color:var(--accent)"></i>
+                        </div>
+                        <h4>Jane Doe (Spouse)</h4>
+                        <div class="data-value">jane.doe@example.com</div>
+                        <div class="data-value sec">Allocation: 50%</div>
+                        <a href="#" onclick="event.stopPropagation(); triggerDownload(event)"
+                            style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
+                                class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
+                        <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); openAddModal('heir', 'sample', this)">Edit</button>
+                            <button
+                                style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
+                                onclick="event.stopPropagation(); deleteRecord(this, 'sample')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Last Words Section -->
+            <section id="lastwords" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>The Last Words</h2>
+                        <p>Record and securely store a personal video or audio message for your loved ones.</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-bottom: 2rem;">
+                    <h3><i class="fa-solid fa-microphone-lines"></i> Record Your Message</h3>
+                    <form class="lastwords-form" style="margin-top: 1.5rem;" onsubmit="saveData(event, 'lastwords')">
+                        <div class="form-group">
+                            <label>Message Title or Recipient</label>
+                            <input type="text" placeholder="e.g. To my family...">
+                        </div>
+                        <div class="form-group">
+                            <label>Context or Written Note (Optional)</label>
+                            <textarea rows="4" placeholder="Brief note explaining this media..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Existing Media</label>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <input type="file" id="lastwordsFile" accept="video/*, audio/*" 
+                                    style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; flex: 1; color: var(--text-muted); cursor: pointer;">
+                                <button type="button" class="btn-primary" onclick="toggleMediaStudio(true)" style="width: auto; background: var(--primary);"><i class="fa-solid fa-camera"></i> Record New</button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="submit" class="btn-primary" style="flex: 1;">Encrypt & Secure Message</button>
+                            <button type="button" class="btn-secondary cancel-edit-btn" style="display: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;" onclick="cancelEdit('lastwords')">Cancel</button>
+                        </div>
+                    </form>
+
+                </div>
+
+                <!-- Media Studio (Moved COMPLETELY outside of the hidden card) -->
+                <div id="mediaStudio" style="margin: 1.5rem 0; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid var(--glass-border); display: none; position: relative; overflow: hidden;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <span style="font-weight: 600; font-size: 1rem; color: #fff;"><i class="fa-solid fa-clapperboard"></i> Recording Studio</span>
+                        <button type="button" onclick="toggleMediaStudio(false)" style="background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; opacity: 0.7;">&times;</button>
+                    </div>
+
+                    <div id="mediaStreamContainer" style="position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                        <video id="recordPreview" autoplay muted playsinline style="width: 100%; height: auto; display: none;"></video>
+                        <div id="audioVisualizer" style="display: none; width: 100%; height: 100px; align-items: center; justify-content: center; gap: 4px;">
+                            <!-- Dynamic bars added via JS -->
+                            <div style="width: 4px; height: 20px; background: #60a5fa; border-radius: 2px;"></div>
+                            <div style="width: 4px; height: 40px; background: #60a5fa; border-radius: 2px;"></div>
+                            <div style="width: 4px; height: 30px; background: #60a5fa; border-radius: 2px;"></div>
+                        </div>
+                        <div id="recordingStatus" style="position: absolute; top: 1rem; left: 1rem; display: none; align-items: center; gap: 0.5rem; color: #ef4444; font-weight: 700; text-shadow: 0 0 4px rgba(0,0,0,0.8);">
+                            <span style="display: inline-block; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; animation: blink 1s infinite;"></span>
+                            REC <span id="recordingTimer">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="studio-controls" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                        <button type="button" id="startVideoBtn" onclick="multimediaManager.startRecording('video')" class="btn-primary" style="flex: 1; background: rgba(139,0,0,0.8);"><i class="fa-solid fa-video"></i> Video</button>
+                        <button type="button" id="startAudioBtn" onclick="multimediaManager.startRecording('audio')" class="btn-primary" style="flex: 1; background: #3b82f6;"><i class="fa-solid fa-microphone"></i> Audio</button>
+                        <button type="button" id="stopRecordingBtn" onclick="multimediaManager.stopRecording()" class="btn-primary" style="flex: 1; background: #ef4444; display: none;"><i class="fa-solid fa-stop"></i> Stop Recording</button>
+                    </div>
+
+                    <div id="recordingPlaybackArea" style="display: none; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem;">
+                        <h4 style="margin-bottom: 1rem; font-size: 0.9rem; opacity: 0.8;">Review Recording</h4>
+                        <video id="finalPlayback" crossorigin="anonymous" controls playsinline controlsList="nodownload" style="width: 100%; border-radius: 8px; background: #000;"></video>
+                        <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+                            <button type="button" onclick="multimediaManager.reset()" class="btn-primary" style="flex: 1; background: rgba(255,255,255,0.1);"><i class="fa-solid fa-rotate-left"></i> Re-record</button>
+                            <button type="button" onclick="multimediaManager.useRecording()" class="btn-primary" style="flex: 1; background: #10b981;"><i class="fa-solid fa-check"></i> Use This Clip</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Info Modal for Dashboard Overview -->
+    <div id="infoModal" class="modal-overlay">
+        <div class="modal-content glass-effect">
+            <span class="close-btn" onclick="closeInfoModal()">&times;</span>
+            <div class="auth-header" style="margin-bottom: 1.5rem;">
+                <h2 id="infoModalTitle">Stored Information</h2>
+            </div>
+            <div id="infoModalContent"
+                style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; text-align: left; background: rgba(0,0,0,0.05); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--glass-border);">
+            </div>
+            <button type="button" class="btn-primary full-width" style="margin-top: 1.5rem;"
+                onclick="closeInfoModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="docPreviewModal" class="modal-overlay">
+        <div class="modal-content glass-effect" style="max-width: 750px; width: 90%; display: flex; flex-direction: column;">
+            <span class="close-btn" onclick="closeDocPreviewModal()">&times;</span>
+            <div class="auth-header" style="margin-bottom: 1.5rem;">
+                <h2 id="docPreviewModalTitle">Document Saved</h2>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="color: var(--text-main); display: block; margin-bottom: 0.5rem;">Content / Written Note:</label>
+                <textarea id="docPreviewTextarea" rows="12"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" id="docPreviewEditBtn" class="btn-secondary full-width" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main);" onclick="enableDocEdit()"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button type="button" id="docPreviewSaveBtn" class="btn-primary full-width" onclick="saveDocPreviewChanges()" style="display: none;"><i class="fa-solid fa-save"></i> Save</button>
+                <button type="button" id="docPreviewCancelBtn" class="btn-secondary full-width" style="display: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main);" onclick="disableDocEdit()"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                <button type="button" id="docPreviewPdfBtn" class="btn-secondary full-width" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main);" onclick="generatePDF()"><i class="fa-solid fa-file-pdf"></i> Generate PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Add Modal for Dashboard -->
+    <div id="addModal" class="modal-overlay">
+        <div class="modal-content glass-effect">
+            <span class="close-btn" onclick="closeAddModal()">&times;</span>
+            <div class="auth-header">
+                <h2 id="modalTitle">Add Record</h2>
+            </div>
+            <form id="addDataForm" onsubmit="handleDataSubmit(event)">
+                <div id="dynamicFormFields">
+                    <!-- Fields injected by JS based on type -->
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn-primary" style="flex: 1;"><i class="fa-solid fa-lock"></i> Encrypt & Save</button>
+                    <button type="button" class="btn-secondary" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;" onclick="closeAddModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="dashboard_main.js?v=36"></script>
+</body>
+
+</html>

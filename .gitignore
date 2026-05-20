@@ -1,0 +1,16 @@
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Scratch & temporary files
+scratch.js
+test.txt
+
+# Local data & test files (uncomment to track in git)
+My_Asset_Tracker.xlsx
+last words Ratan lal.txt

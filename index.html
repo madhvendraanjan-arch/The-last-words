@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Last Words | Secure Digital Will & Asset Management</title>
+    <meta name="description"
+        content="Securely store your will, banking details, properties, and last wishes to assist your legal heirs.">
+    <link rel="stylesheet" href="styles.css?v=33">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="landing-body">
+    <header class="navbar" style="position: relative;">
+        <div class="logo">
+            <img src="logo.png" alt="The Last Words Logo"
+                style="height: auto; width: auto; max-width: 100%; max-height: 180px; object-fit: contain; display: block;">
+        </div>
+        <div class="brand-center">
+            <h1 class="brand-title">The Last Words</h1>
+            <p class="brand-subtitle">for those who matter.....</p>
+        </div>
+        <nav>
+            <a href="#features">Features</a>
+            <a href="#checklist">What to Store</a>
+            <a href="#" onclick="openSecurityModal(); return false;">Security</a>
+            <button class="btn-primary" onclick="openLoginModal()">Login / Register</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Secure Your Legacy, Protect Your Loved Ones</h1>
+                <p>A highly secure vault to declare your "Will" and store critical details—banking, properties,
+                    investments, and last wishes—ensuring smooth access for your legal heirs when they need it most.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary large" onclick="openLoginModal()">Start Your Vault Today</button>
+                    <button class="btn-secondary large" onclick="openHowItWorksModal()"><i class="fa-solid fa-play"></i>
+                        How it Works</button>
+                </div>
+            </div>
+            <div class="hero-graphic">
+                <!-- Secured Assets card removed -->
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <h2>Comprehensive Asset Management</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <i class="fa-solid fa-file-contract icon"></i>
+                    <h3>Digital Will Declaration</h3>
+                    <p>Legally structure and declare your digital Will to authorize your designated heirs.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-building-columns icon"></i>
+                    <h3>Financial & Bank Details</h3>
+                    <p>Store bank accounts, FDs, ETFs, Equities, Bonds, and financial depositories safely.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-house-chimney icon"></i>
+                    <h3>Property & Assets</h3>
+                    <p>Record details of movable/immovable properties and tangible/intangible assets.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-scale-unbalanced icon"></i>
+                    <h3>Liabilities & Insurance</h3>
+                    <p>Keep track of loans, term/life/health insurance policies, and outstanding liabilities.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="checklist" class="features"
+            style="background: rgba(15, 23, 42, 0.3); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem; text-align: center;">Comprehensive Asset Checklist
+                </h2>
+                <p
+                    style="text-align: center; color: var(--text-muted); margin-bottom: 4rem; font-size: 1.1rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                    A complete handover to your legal heirs requires a combination of physical documents, financial
+                    records, and digital access. Below is a comprehensive list categorized for your "The Last Words"
+                    digital vault:
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+
+                    <!-- 1. Financial Assets -->
+                    <div class="feature-card" style="text-align: left; transition: transform 0.3s;">
+                        <h3
+                            style="color: var(--primary); display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                            <i class="fa-solid fa-coins" style="font-size: 1.5rem;"></i> 1. Financial Assets
+                        </h3>
+                        <ul
+                            style="color: var(--text-muted); font-size: 0.95rem; margin-left: 1.2rem; line-height: 1.6;">
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Bank Accounts &
+                                    Deposits:</strong> List of all savings accounts, current accounts, and Fixed
+                                Deposits (FDs) with account numbers and branch details.</li>
+                            <li style="margin-bottom: 1rem;"><strong
+                                    style="color: var(--text-main);">Investments:</strong> Details of Demat accounts,
+                                mutual fund folios, stocks, bonds, and PPF or National Savings Certificates (NSC).</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Insurance
+                                    Policies:</strong> Life, health, accident, and term insurance documents, including
+                                policy numbers and insurer contact details.</li>
+                            <li style="margin-bottom: 0;"><strong style="color: var(--text-main);">Retirement
+                                    Benefits:</strong> Records for Employee Provident Fund (EPF), pension accounts, and
+                                gratuity.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Physical & Real Estate Assets -->
+                    <div class="feature-card" style="text-align: left;">
+                        <h3
+                            style="color: var(--primary); display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                            <i class="fa-solid fa-building" style="font-size: 1.5rem;"></i> 2. Physical & Real Estate
+                        </h3>
+                        <ul
+                            style="color: var(--text-muted); font-size: 0.95rem; margin-left: 1.2rem; line-height: 1.6;">
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Property
+                                    Deeds:</strong> Original sale agreements, title deeds, and latest property tax
+                                receipts for all real estate (homes, plots, or commercial space).</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Vehicle
+                                    Titles:</strong> Registration Certificates (RC) and insurance for all owned
+                                vehicles.</li>
+                            <li style="margin-bottom: 0;"><strong style="color: var(--text-main);">Valuables:</strong>
+                                Inventories or locations of jewellery, art, and safe deposit box keys.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 3. Digital Assets -->
+                    <div class="feature-card" style="text-align: left;">
+                        <h3
+                            style="color: var(--primary); display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                            <i class="fa-solid fa-laptop-code" style="font-size: 1.5rem;"></i> 3. Digital Assets
+                        </h3>
+                        <ul
+                            style="color: var(--text-muted); font-size: 0.95rem; margin-left: 1.2rem; line-height: 1.6;">
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Cryptocurrency &
+                                    NFTs:</strong> Private keys, seed phrases, or login details for digital wallets and
+                                exchanges.</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Digital
+                                    Wallets:</strong> Access to apps like Paytm, PhonePe, or Google Pay balances.</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Personal
+                                    Content:</strong> Access to cloud storage (Google Drive, iCloud) containing family
+                                photos, videos, and digital journals.</li>
+                            <li style="margin-bottom: 0;"><strong style="color: var(--text-main);">Monetised
+                                    Accounts:</strong> Credentials for YouTube channels, blogs, or domain names that
+                                generate income.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 4. Liabilities -->
+                    <div class="feature-card" style="text-align: left;">
+                        <h3
+                            style="color: var(--primary); display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                            <i class="fa-solid fa-file-invoice-dollar" style="font-size: 1.5rem;"></i> 4. Liabilities
+                            (What is Owed)
+                        </h3>
+                        <ul
+                            style="color: var(--text-muted); font-size: 0.95rem; margin-left: 1.2rem; line-height: 1.6;">
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Active
+                                    Loans:</strong> Statements for home loans, car loans, or personal loans.</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Credit
+                                    Cards:</strong> A list of all active credit cards to ensure timely cancellation and
+                                payment of outstanding dues.</li>
+                            <li style="margin-bottom: 0;"><strong style="color: var(--text-main);">Utility &
+                                    Maintenance:</strong> Recurring bills like electricity, gas, and society maintenance
+                                to prevent service interruptions.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 5. Essential Legal Records -->
+                    <div class="feature-card" style="text-align: left;">
+                        <h3
+                            style="color: var(--primary); display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                            <i class="fa-solid fa-gavel" style="font-size: 1.5rem;"></i> 5. Essential Legal Records
+                        </h3>
+                        <ul
+                            style="color: var(--text-muted); font-size: 0.95rem; margin-left: 1.2rem; line-height: 1.6;">
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">The Will:</strong>
+                                The original signed document or its location, along with any codicils.</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Identity
+                                    Proofs:</strong> Copies of Aadhar, PAN card, Passport, and Voter ID.</li>
+                            <li style="margin-bottom: 1rem;"><strong style="color: var(--text-main);">Nomination
+                                    Records:</strong> Copies of nomination forms submitted to banks, insurers, and
+                                housing societies.</li>
+                            <li style="margin-bottom: 0;"><strong style="color: var(--text-main);">Tax Records:</strong>
+                                Last 2–3 years of Income Tax Returns (ITR) to assist the heir in filing the final
+                                return.</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div
+                    style="text-align: center; margin-top: 4rem; padding: 2.5rem; background: var(--glass-bg); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid var(--primary);">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-main);">Need help organizing
+                        these details?
+                    </h3>
+                    <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem;">Would you like to
+                        generate a pre-formatted spreadsheet template to begin organizing these details for your vault?
+                    </p>
+                    <a href="My_Asset_Tracker.xlsx" download="My_Asset_Tracker.xlsx" class="btn-primary large"
+                        style="display: inline-block; text-decoration: none;">
+                        <i class="fa-solid fa-file-excel" style="margin-right: 8px;"></i> Download Excel Template
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- How it Works Modal -->
+    <div id="howItWorksModal" class="modal-overlay">
+        <div class="modal-content glass-effect" style="max-width: 800px; padding: 2.5rem; text-align: left;">
+            <span class="close-btn" onclick="closeHowItWorksModal()">&times;</span>
+            <div class="auth-container">
+                <div class="auth-header" style="text-align: left; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 1rem;">How it works</h2>
+                    <p
+                        style="text-align: justify; font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                        When a loved one passes away suddenly, the immediate emotional shock is often followed by a
+                        devastating financial crisis caused by simple lack of information. Without a clear roadmap,
+                        families are left to navigate a chaotic maze of hidden bank accounts, unclaimed insurance, and
+                        ongoing liabilities, often leading to years of expensive litigation just to prove ownership.
+                    </p>
+                    <p
+                        style="text-align: justify; font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                        "The Last Words" digital vault acts as your family's ultimate safety net, ensuring your
+                        hard-earned legacy never becomes a burden:
+                    </p>
+                    <ul
+                        style="margin-left: 1.5rem; font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.8;">
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Eliminate
+                                Inheritance Chaos:</strong> Provide a single, encrypted repository for all assets—from
+                            traditional bank accounts and property deeds to digital wallets and crypto keys—so your
+                            loved ones aren't left searching through "filing cabinets and drawers".</li>
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Avoid Costly Legal
+                                Battles:</strong> Centralized, documented instructions help your heirs bypass the
+                            "prolonged probate processes" and "court intervention" that happen when access is locked.
+                        </li>
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Secure Immediate
+                                Financial Continuity:</strong> Ensure your family can immediately manage household
+                            expenses and settle debts by granting pre-approved access to the right people at the right
+                            time.</li>
+                    </ul>
+                    <p style="text-align: justify; font-size: 1.05rem; color: var(--text-muted);">
+                        Protect your life's work from being lost to a "digital void". Choose "The Last Words" to turn
+                        your legacy into a gift of clarity, not a puzzle for the courts.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Modal -->
+    <div id="securityModal" class="modal-overlay">
+        <div class="modal-content glass-effect" style="max-width: 800px; padding: 2.5rem; text-align: left;">
+            <span class="close-btn" onclick="closeSecurityModal()">&times;</span>
+            <div class="auth-container">
+                <div class="auth-header" style="text-align: left; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 2rem; color: var(--text-main); margin-bottom: 1rem;"><i
+                            class="fa-solid fa-shield-halved"
+                            style="color: var(--primary); margin-right: 10px;"></i>Security & Encryption</h2>
+                    <p
+                        style="text-align: justify; font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                        Your legacy and vulnerable information deserve the highest level of protection. "The Last Words"
+                        strictly adheres to a <strong>Zero-Knowledge Architecture</strong>, ensuring that absolutely no
+                        one—not even our system administrators or developers—can read your sensitive data.
+                    </p>
+                    <ul
+                        style="margin-left: 1.5rem; font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.8;">
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Client-Side
+                                Encryption:</strong> Your data is seamlessly encrypted directly on your device utilizing
+                            the robust Web Crypto API before a single byte is ever sent to our servers.</li>
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Zero-Knowledge
+                                Architecture:</strong> We NEVER store your Master Password and we do not possess the
+                            keys to decrypt your information. In the highly unlikely event of a server breach, your data
+                            remains completely unreadable mathematically.</li>
+                        <li style="margin-bottom: 0.75rem;"><strong style="color: var(--text-main);">Secure Key
+                                Derivation:</strong> Your cryptographic keys are uniquely derived from your Master
+                            Password using modern, intensive algorithms that are highly resilient to brute-force
+                            attacks.</li>
+                    </ul>
+                    <p style="text-align: justify; font-size: 1.05rem; color: var(--text-muted);">
+                        Rest easy knowing your digital legacy is safeguarded by leading-edge cryptographic standards,
+                        keeping your life's work completely secure.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content glass-effect">
+            <span class="close-btn" onclick="closeLoginModal()">&times;</span>
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h2>Access Your Vault</h2>
+                    <p>Enter your credentials to securely access your data.</p>
+                </div>
+                <form id="authForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Master Password</label>
+                        <input type="password" id="password" required placeholder="Enter secure password">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Secure Login</button>
+                    <button type="button" class="btn-secondary full-width" onclick="handleGoogleLogin()" style="margin-top: 1rem; border-color: var(--primary); color: var(--text-main);">
+                        <i class="fa-brands fa-google"></i> Sign in with Google
+                    </button>
+                    <p class="auth-switch">New to The Last Words? <a href="#" onclick="toggleAuthMode()">Create a
+                            Vault</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
