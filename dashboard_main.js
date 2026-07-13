@@ -143,6 +143,7 @@ function renderRecordToDOM(dataObj) {
         <div class="data-value sec">${desc2}</div>
         ${attachmentBadge}
         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), '${id}')"><i class="fa-solid fa-eye"></i> View</button>
             <button style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openAddModal('${currentAddingType}', '${id}', this)">Edit</button>
             <button style="padding: 0.3rem 0.5rem; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); deleteRecord(this, '${id}')">Remove</button>
         </div>
@@ -484,6 +485,7 @@ function openAddModal(type, editId = null, btn = null) {
     console.log(`[DEBUG] openAddModal: type=${type}, editId=${editId}, btn=${btn ? 'provided' : 'null'}`);
     currentAddingType = type;
     currentEditingId = editId;
+    window.lastExtractedAccounts = null;
     
     if (editId === 'sample' && btn) {
         sampleCardToReplace = btn.closest('.data-card');
@@ -507,6 +509,7 @@ function openAddModal(type, editId = null, btn = null) {
             <div class="form-group"><label>Account / Locker / Folio Number</label><input type="text" id="accNumber" required placeholder="XXXX-XXXX-XXXX"></div>
             <div class="form-group"><label>Nominee Name</label><input type="text" id="bankNominee" placeholder="e.g. John Doe"></div>
             <div class="form-group"><label>Upload Statement/Document (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
+            ${!editId ? getAiContainerHtml('banking') : ''}
         `;
     } else if (type === 'property') {
         titleEl.innerText = "Add Asset / Property";
@@ -515,6 +518,7 @@ function openAddModal(type, editId = null, btn = null) {
             <div class="form-group"><label>Asset Description & Location</label><input type="text" id="propDesc" required placeholder="e.g. 3BHK Apartment, Sector 4..."></div>
             <div class="form-group"><label>Registry/Document ID</label><input type="text" id="propId" placeholder="Registry Number / VIN"></div>
             <div class="form-group"><label>Upload Registry/Invoice (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
+            ${!editId ? getAiContainerHtml('property') : ''}
         `;
     } else if (type === 'liability') {
         titleEl.innerText = "Add Insurance or Liability";
@@ -523,6 +527,7 @@ function openAddModal(type, editId = null, btn = null) {
             <div class="form-group"><label>Provider Name</label><input type="text" id="provName" required placeholder="e.g. LIC, HDFC Ergo..."></div>
             <div class="form-group"><label>Policy/Loan Number</label><input type="text" id="polNum" required placeholder="XXXXXXXX"></div>
             <div class="form-group"><label>Upload Policy Doc/Agreement (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
+            ${!editId ? getAiContainerHtml('liability') : ''}
         `;
     } else if (type === 'digital') {
         titleEl.innerText = "Add Digital Credentials";
@@ -534,14 +539,44 @@ function openAddModal(type, editId = null, btn = null) {
         `;
     } else if (type === 'investment') {
         titleEl.innerText = "Add Investment Profile";
-        fieldsContainer.innerHTML = `
-            <div class="form-group"><label>Account Type</label><select id="invType"><option>Demat Account</option><option>Trading Account</option></select></div>
-            <div class="form-group"><label>Broker / Institution Name</label><input type="text" id="invProvider" required placeholder="e.g. Zerodha, Groww, Upstox"></div>
-            <div class="form-group"><label>Account Number / DP ID</label><input type="text" id="invAccount" required placeholder="Account number"></div>
-            <div class="form-group"><label>Nominee Name</label><input type="text" id="invNominee" placeholder="e.g. Jane Doe"></div>
-            <div class="form-group"><label>Associated Mobile Number</label><input type="tel" id="invMobile" required placeholder="+91 XXXXXXXXXX"></div>
-            <div class="form-group"><label>Upload Statement (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
-        `;
+        if (!editId) {
+            fieldsContainer.innerHTML = `
+                <div class="entry-mode-toggle" style="display: flex; background: rgba(0,0,0,0.25); padding: 4px; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--glass-border);">
+                    <button type="button" id="manualModeBtn" class="mode-btn active" onclick="window.switchInvestmentMode('manual')" style="flex: 1; padding: 0.5rem; border: none; background: rgba(96, 165, 250, 0.15); color: var(--text-main); border-radius: 6px; cursor: pointer; transition: all 0.3s; font-weight: 600; border: 1px solid rgba(96, 165, 250, 0.3); outline: none;">Manual Entry</button>
+                    <button type="button" id="aiModeBtn" class="mode-btn" onclick="window.switchInvestmentMode('ai')" style="flex: 1; padding: 0.5rem; border: none; background: transparent; color: var(--text-muted); border-radius: 6px; cursor: pointer; transition: all 0.3s; font-weight: 600; outline: none;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Assisted Upload</button>
+                </div>
+                
+                <!-- Manual Entry Form Container -->
+                <div id="investmentManualForm">
+                    <div class="form-group"><label>Account Type</label><select id="invType"><option>Demat Account</option><option>Trading Account</option></select></div>
+                    <div class="form-group"><label>Broker / Institution Name</label><input type="text" id="invProvider" required placeholder="e.g. Zerodha, Groww, Upstox"></div>
+                    <div class="form-group"><label>Account Number / DP ID</label><input type="text" id="invAccount" required placeholder="Account number"></div>
+                    <div class="form-group"><label>Nominee Name</label><input type="text" id="invNominee" placeholder="e.g. Jane Doe"></div>
+                    <div class="form-group"><label>Associated Mobile Number</label><input type="tel" id="invMobile" required placeholder="+91 XXXXXXXXXX"></div>
+                    <div class="form-group"><label>Upload Statement (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
+                </div>
+
+                <!-- AI Upload Form Container -->
+                <div id="investmentAiForm" style="display: none;">
+                    ${getAiContainerHtml('investment')}
+                    <div id="aiExtractedReviewContainer" style="display: none; margin-top: 1.5rem; text-align: left;">
+                        <h4 style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-square-poll-horizontal" style="color: #60a5fa;"></i> Extracted Accounts Review</h4>
+                        <div id="aiExtractedAccountsList" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 250px; overflow-y: auto; padding-right: 4px;">
+                            <!-- Extracted accounts list with checkboxes will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            fieldsContainer.innerHTML = `
+                <div class="form-group"><label>Account Type</label><select id="invType"><option>Demat Account</option><option>Trading Account</option></select></div>
+                <div class="form-group"><label>Broker / Institution Name</label><input type="text" id="invProvider" required placeholder="e.g. Zerodha, Groww, Upstox"></div>
+                <div class="form-group"><label>Account Number / DP ID</label><input type="text" id="invAccount" required placeholder="Account number"></div>
+                <div class="form-group"><label>Nominee Name</label><input type="text" id="invNominee" placeholder="e.g. Jane Doe"></div>
+                <div class="form-group"><label>Associated Mobile Number</label><input type="tel" id="invMobile" required placeholder="+91 XXXXXXXXXX"></div>
+                <div class="form-group"><label>Upload Statement (PDF, JPEG)</label><input type="file" id="itemFile" accept=".pdf, .jpeg, .jpg" style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px dashed var(--glass-border); border-radius: 8px; width: 100%; color: var(--text-muted); cursor: pointer;"></div>
+            `;
+        }
     } else if (type === 'heir') {
         titleEl.innerText = "Register Legal Heir";
         fieldsContainer.innerHTML = `
@@ -689,6 +724,114 @@ function closeAddModal() {
 async function handleDataSubmit(e) {
     e.preventDefault();
     if (!currentUser) return;
+
+    const aiModeBtn = document.getElementById('aiModeBtn');
+    const isAiMode = aiModeBtn && aiModeBtn.classList.contains('active') && !currentEditingId;
+    
+    if (currentAddingType === 'investment' && isAiMode) {
+        const checkboxes = document.querySelectorAll('.ai-extracted-checkbox');
+        const checkedIndices = [];
+        checkboxes.forEach((cb, idx) => {
+            if (cb.checked) {
+                checkedIndices.push(idx);
+            }
+        });
+
+        if (checkedIndices.length === 0 || !window.lastExtractedAccounts) {
+            alert("Please select at least one account to encrypt & save.");
+            return;
+        }
+
+        const selectedAccounts = checkedIndices.map(idx => window.lastExtractedAccounts[idx]);
+        const submitBtn = document.querySelector('#addDataForm button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        const fileInput = document.getElementById('itemFile');
+        const hasFile = fileInput && fileInput.files.length > 0;
+
+        let fileUrl = null;
+        let fileName = null;
+        let fileType = null;
+        let publicId = null;
+
+        try {
+            if (!SecureVault.key) {
+                throw new Error("Vault is locked! Secret key not found.");
+            }
+
+            if (hasFile) {
+                const file = fileInput.files[0];
+                fileName = file.name;
+                fileType = file.type;
+                
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading CAS Statement...';
+                const uploadId = "cas_" + Date.now();
+                const uploadResult = await handleFileUpload(file, uploadId);
+                fileUrl = uploadResult.url;
+                publicId = uploadResult.publicId;
+            }
+
+            const batchRecords = [];
+            const batchCiphers = [];
+
+            for (let i = 0; i < selectedAccounts.length; i++) {
+                const acc = selectedAccounts[i];
+                const recordId = "rec_" + Date.now() + "_" + Math.floor(Math.random() * 1000) + "_" + i;
+                
+                let maskedAcc = acc.invAccountFull.length > 4 ? acc.invAccountFull.substring(0, 4) + "****" : acc.invAccountFull;
+                let desc2 = "A/C: " + maskedAcc;
+                if (acc.invNominee) {
+                    desc2 += " | Nominee: " + acc.invNominee;
+                }
+
+                const dataObj = {
+                    id: recordId,
+                    type: 'investment',
+                    title: acc.title,
+                    desc1: acc.desc1,
+                    desc2: desc2,
+                    fileUrl: fileUrl,
+                    fileName: fileName,
+                    fileType: fileType,
+                    fileData: null,
+                    publicId: publicId,
+                    invAccountFull: acc.invAccountFull,
+                    invNominee: acc.invNominee,
+                    invMobile: acc.invMobile
+                };
+
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Encrypting Account ${i + 1}/${selectedAccounts.length}...`;
+                const cipher = await SecureVault.encrypt(JSON.stringify(dataObj));
+                dataObj._originalCipher = cipher;
+
+                batchRecords.push(dataObj);
+                batchCiphers.push(cipher);
+            }
+
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Batch Saving to Vault...';
+            
+            const userDocRef = doc(db, "users", currentUser.uid);
+            await updateDoc(userDocRef, {
+                records: arrayUnion(...batchCiphers)
+            });
+
+            console.log("Firestore batch update complete.");
+            alert(`Successfully Encrypted & Secured ${selectedAccounts.length} Investment Profiles!`);
+
+            batchRecords.forEach(dataObj => {
+                window.vaultDataMap[dataObj.id] = dataObj;
+                renderRecordToDOM(dataObj);
+            });
+
+        } catch (err) {
+            console.error("Batch Add Record Encryption Error:", err);
+            alert("Encountered security error: " + err.message);
+        } finally {
+            submitBtn.innerHTML = originalText;
+            closeAddModal();
+        }
+        return;
+    }
 
     let title = "", desc1 = "", desc2 = "";
     let accNumberFull = "";
@@ -868,21 +1011,228 @@ window.addEventListener('click', (e) => {
 
 // Info Modal Logic
 function openInfoModal(cardElement, id) {
-    const title = cardElement.querySelector('h4').textContent;
-    const values = Array.from(cardElement.querySelectorAll('.data-value')).map(el => el.textContent);
+    if (!cardElement) return;
 
-    document.getElementById('infoModalTitle').textContent = title + " Summary";
+    // Scrape/read basic fields
+    const scrapedTitle = cardElement.querySelector('h4') ? cardElement.querySelector('h4').textContent : "";
+    const dataValues = Array.from(cardElement.querySelectorAll('.data-value')).map(el => el.textContent);
+    const desc1Val = dataValues[0] || "";
+    const desc2Val = dataValues[1] || "";
 
-    let contentHtml = '<ul style="margin-left: 1.5rem; list-style-type: square;">';
-    values.forEach(val => {
-        contentHtml += `<li style="margin-bottom: 0.5rem;">${val}</li>`;
-    });
+    let data = null;
+    let type = 'banking'; // default fallback
 
-    if (id && window.vaultDataMap[id] && window.vaultDataMap[id].fileName) {
-        contentHtml += `<li style="margin-bottom: 0.5rem;"><a href="#" onclick="event.preventDefault(); triggerDownload(null, '${id}')" style="color: #60a5fa; text-decoration: none;"><i class="fa-solid fa-paperclip"></i>Download attached: ${window.vaultDataMap[id].fileName}</a></li>`;
+    if (id && id !== 'sample' && window.vaultDataMap[id]) {
+        data = window.vaultDataMap[id];
+        type = data.type;
+    } else {
+        // Find type based on active sidebar tab
+        const activeTab = document.querySelector('.nav-item.active');
+        if (activeTab) {
+            const text = activeTab.textContent.toLowerCase();
+            if (text.includes('banking') || text.includes('financial')) type = 'banking';
+            else if (text.includes('investment')) type = 'investment';
+            else if (text.includes('propert')) type = 'property';
+            else if (text.includes('liabilit') || text.includes('insurance')) type = 'liability';
+            else if (text.includes('digital') || text.includes('credential')) type = 'digital';
+            else if (text.includes('heir') || text.includes('legal')) type = 'heir';
+        }
+
+        // Mock data structure for sample record
+        data = {
+            id: 'sample',
+            type: type,
+            title: scrapedTitle,
+            desc1: desc1Val,
+            desc2: desc2Val,
+            fileName: cardElement.querySelector('a') ? cardElement.querySelector('a').textContent.replace('1 Attachment (Secured)', 'secured_statement.pdf') : null
+        };
+
+        if (type === 'banking') {
+            data.accNumberFull = desc2Val.replace("A/C: ", "").replace("****", "8849");
+            data.bankNominee = desc2Val.includes("Nominee:") ? desc2Val.split("Nominee:")[1].trim() : "Vijay Kumar";
+        } else if (type === 'investment') {
+            data.invAccountFull = desc2Val.replace("A/C: ", "").split("|")[0].trim().replace("****", "9982");
+            data.invNominee = desc2Val.includes("Nominee:") ? desc2Val.split("Nominee:")[1].trim() : "Vijay Kumar";
+            data.invMobile = "+91 98765 43210";
+        } else if (type === 'property') {
+            data.propId = desc2Val.replace("Reg: ", "");
+        } else if (type === 'liability') {
+            data.polNum = desc2Val.replace("Policy: ", "");
+        } else if (type === 'digital') {
+            data.serviceSecret = "GoogleSecureP@ss123";
+        } else if (type === 'heir') {
+            const matches = scrapedTitle.match(/\(([^)]+)\)/);
+            data.heirName = scrapedTitle.split("(")[0].trim();
+            data.heirRel = matches ? matches[1] : "Spouse";
+            data.heirEmail = desc1Val;
+            data.heirAlloc = desc2Val.replace("Allocation: ", "").replace("%", "");
+        }
     }
 
-    contentHtml += '</ul>';
+    // Set matching colors & icons
+    let colorTheme = '#3b82f6'; // Blue default
+    let borderTheme = 'rgba(59, 130, 246, 0.3)';
+    let typeLabel = 'Financial Account';
+    
+    if (type === 'banking') {
+        colorTheme = '#3b82f6';
+        borderTheme = 'rgba(59, 130, 246, 0.3)';
+        typeLabel = 'Banking Record';
+    } else if (type === 'investment') {
+        colorTheme = '#10b981';
+        borderTheme = 'rgba(16, 185, 129, 0.3)';
+        typeLabel = 'Investment Asset';
+    } else if (type === 'property') {
+        colorTheme = '#f59e0b';
+        borderTheme = 'rgba(245, 158, 11, 0.3)';
+        typeLabel = 'Real Estate Property';
+    } else if (type === 'liability') {
+        colorTheme = '#ef4444';
+        borderTheme = 'rgba(239, 68, 68, 0.3)';
+        typeLabel = 'Insurance / Liability';
+    } else if (type === 'digital') {
+        colorTheme = '#8b5cf6';
+        borderTheme = 'rgba(139, 92, 246, 0.3)';
+        typeLabel = 'Digital Credentials';
+    } else if (type === 'heir') {
+        colorTheme = '#ec4899';
+        borderTheme = 'rgba(236, 72, 153, 0.3)';
+        typeLabel = 'Legal Heir Registration';
+    }
+
+    // Set modal title & expand modal content max-width dynamically
+    document.getElementById('infoModalTitle').textContent = data.title;
+    const modalContent = document.querySelector('#infoModal .modal-content');
+    if (modalContent) {
+        modalContent.style.maxWidth = '550px';
+        modalContent.style.width = '90%';
+        modalContent.style.border = `1px solid ${borderTheme}`;
+    }
+
+    // Encrypted Lock Header
+    let contentHtml = `
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <span style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 4px 10px; border-radius: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem;"><i class="fa-solid fa-lock"></i> Secured & Decrypted</span>
+            <span style="font-size: 0.75rem; background: rgba(0,0,0,0.15); color: var(--text-muted); padding: 4px 10px; border-radius: 20px; font-weight: 600;">${typeLabel}</span>
+        </div>
+        <div class="detailed-card-body" style="border-left: 4px solid ${colorTheme}; background: rgba(255,255,255,0.02); padding: 1.25rem; border-radius: 4px 12px 12px 4px; display: flex; flex-direction: column; gap: 1rem;">
+    `;
+
+    // Render properties in clean structured key-value list
+    if (type === 'banking') {
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-bank" style="width: 20px; color:${colorTheme}"></i> Bank Name:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.title}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-folder-open" style="width: 20px; color:${colorTheme}"></i> Account Type:</div>
+                <div style="color: var(--text-main); font-weight: 500;">${data.desc1}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-hashtag" style="width: 20px; color:${colorTheme}"></i> Account Number:</div>
+                <div style="color: var(--text-main); font-family: monospace; font-size: 1.05rem; letter-spacing: 0.5px; font-weight: 600;">${data.accNumberFull || 'N/A'}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-user-shield" style="width: 20px; color:${colorTheme}"></i> Declared Nominee:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.bankNominee || 'No Nominee Declared'}</div>
+            </div>
+        `;
+    } else if (type === 'investment') {
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-chart-pie" style="width: 20px; color:${colorTheme}"></i> Broker / Firm:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.title}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-wallet" style="width: 20px; color:${colorTheme}"></i> Portfolio Type:</div>
+                <div style="color: var(--text-main); font-weight: 500;">${data.desc1}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-hashtag" style="width: 20px; color:${colorTheme}"></i> DP ID / Folio No:</div>
+                <div style="color: var(--text-main); font-family: monospace; font-size: 1.05rem; letter-spacing: 0.5px; font-weight: 600;">${data.invAccountFull || 'N/A'}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-mobile-screen" style="width: 20px; color:${colorTheme}"></i> Mobile Number:</div>
+                <div style="color: var(--text-main); font-weight: 500;">${data.invMobile || 'N/A'}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-user-shield" style="width: 20px; color:${colorTheme}"></i> Portfolio Nominee:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.invNominee || 'No Nominee Declared'}</div>
+            </div>
+        `;
+    } else if (type === 'property') {
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-house-chimney" style="width: 20px; color:${colorTheme}"></i> Property Category:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.title}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-map-location-dot" style="width: 20px; color:${colorTheme}"></i> Description / Plot:</div>
+                <div style="color: var(--text-main); font-weight: 500; line-height: 1.4;">${data.desc1}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-file-contract" style="width: 20px; color:${colorTheme}"></i> Deed/Registry ID:</div>
+                <div style="color: var(--text-main); font-family: monospace; font-size: 1.05rem; font-weight: 600;">${data.propId || 'N/A'}</div>
+            </div>
+        `;
+    } else if (type === 'liability') {
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-file-invoice" style="width: 20px; color:${colorTheme}"></i> Instrument Category:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.title}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-building-ngo" style="width: 20px; color:${colorTheme}"></i> Underwriter / Bank:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.desc1}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-barcode" style="width: 20px; color:${colorTheme}"></i> Policy / Loan ID:</div>
+                <div style="color: var(--text-main); font-family: monospace; font-size: 1.05rem; font-weight: 600;">${data.polNum || 'N/A'}</div>
+            </div>
+        `;
+    } else if (type === 'digital') {
+        const secretVal = data.serviceSecret || "N/A";
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem; margin-bottom: 0.5rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-globe" style="width: 20px; color:${colorTheme}"></i> Platform Name:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.title}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-user" style="width: 20px; color:${colorTheme}"></i> Login Username:</div>
+                <div style="color: var(--text-main); font-weight: 500;">${data.desc1}</div>
+            </div>
+            
+            <div style="background: rgba(0, 0, 0, 0.2); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.15); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-key" style="color: ${colorTheme}; font-size: 0.9rem;"></i>
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">Secret:</span>
+                </div>
+                <span id="secretRevealSpan" style="-webkit-text-security: disc; text-security: disc; font-family: monospace; font-size: 1.05rem; color: var(--text-main); letter-spacing: 2px; font-weight: 600; text-align: right; flex: 1; margin-right: 1rem;">${secretVal}</span>
+                <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                    <button id="revealSecretBtn" type="button" onclick="window.toggleSecretReveal('${secretVal.replace(/'/g, "\\'")}')" style="background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.2); color: #60a5fa; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 3px; outline: none; transition: all 0.2s;" onmouseenter="this.style.background='rgba(96,165,250,0.2)'" onmouseleave="this.style.background='rgba(96,165,250,0.1)'"><i class="fa-solid fa-eye"></i> Show</button>
+                    <button type="button" onclick="window.copyToClipboard('${secretVal.replace(/'/g, "\\'")}', this)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 3px; outline: none; transition: all 0.2s;" onmouseenter="this.style.color='var(--text-main)'" onmouseleave="this.style.color='var(--text-muted)'"><i class="fa-solid fa-copy"></i> Copy</button>
+                </div>
+            </div>
+        `;
+    } else if (type === 'heir') {
+        contentHtml += `
+            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.75rem; font-size: 0.95rem;">
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-user-circle" style="width: 20px; color:${colorTheme}"></i> Heir Full Name:</div>
+                <div style="color: var(--text-main); font-weight: 600;">${data.heirName || data.title.split("(")[0].trim()}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-heart" style="width: 20px; color:${colorTheme}"></i> Relationship:</div>
+                <div style="color: var(--text-main); font-weight: 600; color: ${colorTheme};">${data.heirRel || 'Family'}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-envelope" style="width: 20px; color:${colorTheme}"></i> Contact Email:</div>
+                <div style="color: var(--text-main); font-weight: 500;">${data.heirEmail || data.desc1}</div>
+
+                <div style="color: var(--text-muted); font-weight: 500;"><i class="fa-solid fa-percentage" style="width: 20px; color:${colorTheme}"></i> Share Allocation:</div>
+                <div style="color: var(--text-main); font-size: 1.05rem; font-weight: 700;">${data.heirAlloc || 'General'}%</div>
+            </div>
+        `;
+    }
+
+    contentHtml += `</div>`; // Close detailed-card-body
+
+    // File Attachment Reference Banner
+    if (data.fileName) {
+        contentHtml += `
+            <div style="margin-top: 1.25rem; background: rgba(96, 165, 250, 0.05); border: 1px dashed rgba(96, 165, 250, 0.25); border-radius: 8px; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.82rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%;"><i class="fa-solid fa-paperclip" style="color: #60a5fa;"></i> Attached Doc: ${data.fileName}</span>
+                <button type="button" onclick="event.preventDefault(); triggerDownload(null, '${id === 'sample' ? '' : id}')" style="background: rgba(96, 165, 250, 0.15); border: 1px solid rgba(96, 165, 250, 0.3); color: #60a5fa; cursor: pointer; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; outline: none; transition: all 0.2s;" onmouseenter="this.style.background='rgba(96, 165, 250, 0.25)'" onmouseleave="this.style.background='rgba(96, 165, 250, 0.15)'"><i class="fa-solid fa-download"></i> Download</button>
+            </div>
+        `;
+    }
 
     document.getElementById('infoModalContent').innerHTML = contentHtml;
 
@@ -893,6 +1243,14 @@ function openInfoModal(cardElement, id) {
 function closeInfoModal() {
     const infoModal = document.getElementById('infoModal');
     infoModal.classList.remove('active');
+
+    // Reset modal content styles
+    const modalContent = document.querySelector('#infoModal .modal-content');
+    if (modalContent) {
+        modalContent.style.maxWidth = '';
+        modalContent.style.width = '';
+        modalContent.style.border = '';
+    }
 }
 
 // Document Preview & PDF Logic
@@ -1077,7 +1435,7 @@ function updateSectionView(type) {
         savedContainer.style.marginBottom = '2rem';
         savedContainer.style.textAlign = 'center';
         savedContainer.style.padding = '3rem 2rem';
-        if (type === 'will') {
+        if (type === 'will' || type === 'lastwords') {
             savedContainer.style.maxWidth = '33%';
             savedContainer.style.margin = '0 auto 2rem auto';
         } else {
@@ -1145,7 +1503,7 @@ function updateSectionView(type) {
         savedContainer.style.marginBottom = '2rem';
         savedContainer.style.textAlign = 'center';
         savedContainer.style.padding = '3rem 2rem';
-        if (type === 'will') {
+        if (type === 'will' || type === 'lastwords') {
             savedContainer.style.maxWidth = '33%';
             savedContainer.style.margin = '0 auto 2rem auto';
         } else {
@@ -1260,6 +1618,25 @@ window.viewMultimediaMessage = function(recordId) {
 };
 
 function showEditForm(type) {
+    console.log("showEditForm: entered for type =", type);
+    
+    // We want the legal disclaimer/advisory modal to show up every time they initiate 
+    // declaring or editing a Will, to ensure they are reminded of the physical execution requirement.
+    if (type === 'will') {
+        if (!window.will_disclaimer_accepted_this_action) {
+            console.log("showEditForm: showing disclaimer modal before displaying form...");
+            if (window.openWillDisclaimerModal) {
+                window.openWillDisclaimerModal(false);
+            } else {
+                console.error("openWillDisclaimerModal function not found on window");
+                alert("Error: Disclaimer modal manager is missing. Please refresh.");
+            }
+            return;
+        }
+        // Reset the action-based flag so that the next click on "Declare Legal Will" or "Edit" will require acceptance again.
+        window.will_disclaimer_accepted_this_action = false;
+    }
+    console.log("showEditForm: proceeding to display form...");
     const recordId = type === 'will' ? 'will_record' : 'lastwords_record';
     const formClass = type === 'will' ? '.will-form' : '.lastwords-form';
     const formContainer = document.querySelector(formClass).closest('.glass-card');
@@ -1286,7 +1663,78 @@ function showEditForm(type) {
         const titleInput = document.querySelector(`${formClass} input[type="text"]`);
         if (titleInput) titleInput.value = "";
         const textInput = document.querySelector(`${formClass} textarea`);
-        if (textInput) textInput.value = "";
+        if (textInput) {
+            if (type === 'will') {
+                textInput.value = `LAST WILL AND TESTAMENT
+
+I, [Your Full Name], son/daughter/wife of [Father's/Spouse's Name], aged about [Your Age] years, residing at [Your Complete Address], do hereby make, publish, and declare this to be my Last Will and Testament.
+
+1. DECLARATION OF SOUND MIND AND REVOCATION
+I am making this Will out of my own free will, in a sound state of mind, and without any coercion, undue influence, or fraud. I hereby revoke all my previous Wills, Codicils, and testamentary dispositions, if any, made by me, and declare this to be my final Will.
+
+2. FAMILY DETAILS
+My family currently consists of the following members:
+- Spouse: [Name of Spouse, if applicable]
+- Children: [Names of Children, if applicable]
+- [Add any other relevant dependents or family members]
+
+3. APPOINTMENT OF EXECUTOR
+I hereby appoint [Full Name of Executor], residing at [Address of Executor], to be the Executor of this my Last Will.
+(Optional: If the above-named Executor is unwilling or unable to act, I appoint [Name of Alternate Executor] to act as the Executor.)
+
+4. DETAILS OF ASSETS & PROPERTIES
+I am the absolute owner of the following properties (movable and immovable), which are self-acquired, and I have the absolute right to dispose of them:
+A. Immovable Properties:
+- [Describe Property 1: e.g., Residential flat located at Complete Address, measuring X sq ft.]
+- [Describe Property 2: e.g., Agricultural land located at Complete Address.]
+
+B. Movable Properties:
+- Bank Accounts: [Bank Name, Branch, Account Number]
+- Investments/Shares/Mutual Funds: [Demat Account Details, Folio Numbers]
+- Insurance Policies: [Policy Provider, Policy Number]
+- Vehicles: [Car/Bike Make, Registration Number]
+- Jewelry and valuables kept at: [Location, e.g., Bank Locker Number]
+
+5. DISTRIBUTION OF ASSETS (BEQUESTS)
+After my death, I bequeath my properties mentioned above in the following manner:
+- I bequeath my immovable property mentioned at A(1) to [Name of Beneficiary & Relationship] absolutely and forever.
+- I bequeath my bank account balances mentioned at B(1) to [Name of Beneficiary].
+- I bequeath my jewelry to [Name of Beneficiary].
+- [Continue listing how each specific asset should be distributed]
+
+6. RESIDUARY CLAUSE
+Any other property, movable or immovable, which I may acquire after the execution of this Will, or any property not specifically mentioned in this Will, shall entirely go to [Name of Residuary Beneficiary].
+
+7. GENERAL DIRECTIONS
+I direct that all my legally enforceable debts, taxes, and funeral expenses shall be paid out of my estate by my Executor before the distribution of assets.
+If any beneficiary named in this Will passes away before my death, their share shall go to [Name of Alternate Beneficiary].
+
+IN WITNESS WHEREOF, I, [Your Full Name], have signed this Will on this _________ day of __________________, 20____, at [City/Location].
+
+__________________________________
+Signature / Thumb Impression of the Testator
+
+ATTESTATION BY WITNESSES (Mandatory)
+Signed by the above-named testator, [Your Full Name], as his/her Last Will and Testament, in our presence, all being present at the same time. Thereafter, at his/her request and in his/her presence, and in the presence of each other, we have subscribed our names below as witnesses.
+
+Witness 1:
+Name: ____________________
+Address: __________________
+
+Witness 2:
+Name: ____________________
+Address: __________________
+
+--------------------------------------------------
+Important Instructions for Executing This Draft:
+1. Paper: You can print this exact draft on standard A4 plain paper. Judicial stamp paper is not required.
+2. Signing: You must physically sign the document on the line designated for the Testator.
+3. The Witnesses (The Golden Rule): You must gather your two chosen, independent witnesses in the same room. They must physically watch you sign the paper. Immediately afterward, they must both sign the witness section while you watch them. Witnesses must NOT be beneficiaries of this Will.
+4. Storage: Keep the original in a safe place (like a bank locker) and inform your Executor. Registration is optional but recommended.`;
+            } else {
+                textInput.value = "";
+            }
+        }
         
         const fileInput = document.querySelector(`${formClass} input[type="file"]`);
         if (fileInput) fileInput.value = "";
@@ -1714,4 +2162,1098 @@ class MultimediaManager {
 
 window.multimediaManager = new MultimediaManager();
 window.currentRecordedBlob = null;
+
+// ==========================================
+// AI STATEMENT AUTO-FILL PIPELINE
+// ==========================================
+
+function getAiContainerHtml(type) {
+    const hasKey = !!localStorage.getItem('gemini_api_key');
+    const displayStyle = hasKey ? 'none' : 'flex';
+    const warningHtml = `
+        <div class="ai-key-warning" id="aiKeyWarning" style="margin-top: 0.75rem; padding: 0.6rem 0.8rem; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; display: ${displayStyle}; align-items: center; justify-content: space-between; gap: 0.5rem; transition: all 0.3s ease;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; color: #fbbf24; font-size: 0.8rem; line-height: 1.35; text-align: left;">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 0.95rem; color: #fbbf24; flex-shrink: 0;"></i>
+                <span>Offline sandbox parser active (lower accuracy). For immaculate Gemini-powered document extraction, enter your Gemini Key.</span>
+            </div>
+            <button type="button" onclick="window.openAiSettingsModal()" style="background: rgba(96, 165, 250, 0.15); border: 1px solid rgba(96, 165, 250, 0.35); color: #60a5fa; padding: 0.35rem 0.7rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; transition: all 0.2s ease; outline: none;" onmouseenter="this.style.background='rgba(96, 165, 250, 0.25)'" onmouseleave="this.style.background='rgba(96, 165, 250, 0.15)'">
+                <i class="fa-solid fa-key"></i> Set Key
+            </button>
+        </div>
+    `;
+    return `
+        <div class="ai-extract-container" id="aiExtractContainer">
+            <div class="ai-extract-header">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>AI Statement Auto-Fill</span>
+            </div>
+            <div class="ai-extract-desc">
+                Upload your bank statement, Demat report, or registry deed. Our secure, ephemeral AI will auto-populate this form instantly.
+            </div>
+            <div class="ai-extract-input-wrapper">
+                <input type="file" id="aiStatementFile" accept=".pdf, .jpeg, .jpg, image/*" 
+                       style="padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.1); border: 1px dashed rgba(96,165,250,0.3); border-radius: 6px; width: 100%; color: var(--text-muted); cursor: pointer;"
+                       onchange="triggerAiExtraction(this, '${type}')">
+            </div>
+            ${warningHtml}
+            <div id="aiExtractionLoading" class="ai-extract-loading" style="display: none;">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span id="aiLoadingStatus">Initializing secure sandbox...</span>
+            </div>
+        </div>
+    `;
+}
+
+async function triggerAiExtraction(input, type) {
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    
+    const container = document.getElementById('aiExtractContainer');
+    const loadingDiv = document.getElementById('aiExtractionLoading');
+    const loadingStatus = document.getElementById('aiLoadingStatus');
+    const fileInputEl = document.getElementById('aiStatementFile');
+    
+    if (loadingDiv) loadingDiv.style.display = 'flex';
+    if (fileInputEl) fileInputEl.disabled = true;
+    
+    const updateStatus = (text, ms = 200) => new Promise(resolve => {
+        if (loadingStatus) loadingStatus.innerText = text;
+        setTimeout(resolve, ms);
+    });
+
+    try {
+        let extractedText = "";
+        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+        
+        if (isPdf) {
+            await updateStatus("Reading PDF file buffer...", 400);
+            
+            const fileData = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(new Uint8Array(reader.result));
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+            
+            await updateStatus("Initializing client-side secure sandbox...", 400);
+            const pdfDoc = await loadPdfWithPasswordHandling(fileData);
+            
+            await updateStatus("Decrypting and extracting text layers...", 400);
+            extractedText = await extractTextFromPdf(pdfDoc);
+            
+            if (!extractedText || extractedText.trim().length < 100) {
+                await updateStatus("Scanned PDF detected! Running OCR fallback...", 600);
+                extractedText = await ocrScannedPdf(pdfDoc, updateStatus);
+            }
+        } else {
+            await updateStatus("Reading image file...", 400);
+            extractedText = await runOcrOnImage(file, updateStatus);
+        }
+        
+        console.log("[AI EXTRACT] Extracted raw text length:", extractedText.length);
+        if (!extractedText || extractedText.trim().length === 0) {
+            throw new Error("No text could be extracted from this document.");
+        }
+        
+        let extractedData = null;
+        const localApiKey = localStorage.getItem('gemini_api_key');
+        
+        if (localApiKey) {
+            try {
+                await updateStatus("Structuring fields via client-side Gemini engine...", 800);
+                const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${localApiKey}`;
+                
+                let promptText = "";
+                let responseSchema = null;
+
+                if (type === 'investment') {
+                    promptText = `Analyze this extracted document text. It is a Consolidated Account Statement (CAS) or broker statement containing one or more Demat/Trading/Mutual Fund accounts. Extract ALL distinct Demat and Trading accounts.
+Extracted Text:
+"""
+${extractedText}
+"""
+
+Return strictly a JSON object matching the requested schema. Retrieve details for every account found: Broker/Institution name, Account Type (e.g., Demat Account, Trading Account, Mutual Funds Portfolio), DP ID/Account number (often labeled as DP ID, Client ID, Account No, Folio No), Nominee name, and mobile number.`;
+
+                    responseSchema = {
+                        type: "OBJECT",
+                        properties: {
+                            extractedType: { type: "STRING" },
+                            accounts: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        title: { type: "STRING", description: "Name of Broker / Institution (e.g., Zerodha, Groww, Upstox, CAMS, NSDL, CDSL)" },
+                                        desc1: { type: "STRING", description: "Account Type (e.g., Demat Account, Trading Account, Mutual Funds Portfolio)" },
+                                        invAccountFull: { type: "STRING", description: "Account number, DP ID, or Client ID" },
+                                        invNominee: { type: "STRING", description: "Nominee name" },
+                                        invMobile: { type: "STRING", description: "Associated mobile number" }
+                                    },
+                                    required: ["title", "invAccountFull"]
+                                }
+                            }
+                        },
+                        required: ["extractedType", "accounts"]
+                    };
+                } else {
+                    promptText = `Analyze this extracted document text. Extract key metadata based on the requested category.
+Requested Category: ${type}
+Extracted Text:
+"""
+${extractedText}
+"""
+
+Return strictly a JSON object matching this schema. Be extremely thorough: locate policy numbers, account numbers, and nominee names even if they appear in complex or dense text structures.
+{
+  "extractedType": "${type}",
+  "title": "Name of Institution/Company (e.g. State Bank of India, LIC, HDFC Mutual Fund, Zerodha)",
+  "desc1": "Detailed type/description (e.g. Savings Account, Fixed Deposit, Term Life Insurance, Demat Account)",
+  "accNumberFull": "Full bank account/folio/locker number if banking (often labeled as Account No., Folio No., A/C No., or DP ID)",
+  "bankNominee": "Nominee name if bank statement",
+  "invAccountFull": "Demat/trading account number/DP ID if investment",
+  "invNominee": "Nominee name if demat/mutual fund",
+  "invMobile": "Associated mobile number",
+  "propId": "Registry/deed ID/VIN if property",
+  "provName": "Insurance company/liability bank name if liability (e.g. LIC, HDFC Life, ICICI Prudential, Tata AIA)",
+  "polNum": "Policy, loan, or agreement number if liability (often labeled as Policy No., Policy No, Pol. No., Policy/Proposal No, or Proposal/Policy No. Locate this 8-12 digit identifier anywhere in the text)"
+}`;
+
+                    responseSchema = {
+                        type: "OBJECT",
+                        properties: {
+                            extractedType: { type: "STRING" },
+                            title: { type: "STRING" },
+                            desc1: { type: "STRING" },
+                            accNumberFull: { type: "STRING" },
+                            bankNominee: { type: "STRING" },
+                            invAccountFull: { type: "STRING" },
+                            invNominee: { type: "STRING" },
+                            invMobile: { type: "STRING" },
+                            propId: { type: "STRING" },
+                            provName: { type: "STRING" },
+                            polNum: { type: "STRING" }
+                        },
+                        required: ["extractedType", "title"]
+                    };
+                }
+
+                const apiResponse = await fetch(directUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: promptText }]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: responseSchema
+                        }
+                    })
+                });
+
+                if (apiResponse.ok) {
+                    const resJson = await apiResponse.json();
+                    if (resJson.candidates && resJson.candidates[0] && resJson.candidates[0].content && resJson.candidates[0].content.parts[0]) {
+                        const txt = resJson.candidates[0].content.parts[0].text;
+                        extractedData = JSON.parse(txt);
+                        console.log("[AI EXTRACT] Extracted via client-side Gemini on text layers:", extractedData);
+                    } else {
+                        throw new Error("Invalid Gemini API response format");
+                    }
+                } else {
+                    const errText = await apiResponse.text();
+                    let errMsg = errText;
+                    try {
+                        const errJson = JSON.parse(errText);
+                        if (errJson.error && errJson.error.message) {
+                            errMsg = errJson.error.message;
+                        }
+                    } catch (e) {}
+                    throw new Error(`[HTTP ${apiResponse.status}] ${errMsg}`);
+                }
+            } catch (geminiErr) {
+                console.error("[AI EXTRACT] Gemini API call on text failed:", geminiErr);
+                await updateStatus(`⚠️ Gemini API Failed: ${geminiErr.message}. Falling back to offline local parser...`, 4000);
+            }
+        }
+        
+        if (!extractedData) {
+            await updateStatus("Running offline security-first Regex parser...", 500);
+            extractedData = localRegexParse(extractedText, type);
+            console.log("[AI EXTRACT] Extracted via local offline Regex parser:", extractedData);
+        }
+        
+        await updateStatus("Decrypted values successfully matched with vault schema!", 400);
+        
+        applyExtractedFields(extractedData, type);
+
+        const mainFileInput = document.getElementById('itemFile');
+        if (mainFileInput) {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            mainFileInput.files = dataTransfer.files;
+            
+            const existingLabel = mainFileInput.parentNode.querySelector('.current-attachment-ui');
+            if (existingLabel) existingLabel.remove();
+            
+            const ui = document.createElement('div');
+            ui.className = 'current-attachment-ui';
+            ui.style = "margin-top: 0.5rem; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; border: 1px dashed rgba(16, 185, 129, 0.3);";
+            ui.innerHTML = `
+                <span style="color: #10b981; font-size: 0.85rem;"><i class="fa-solid fa-paperclip"></i> Attached: ${file.name}</span>
+                <button type="button" class="remove-attachment-btn" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem;"><i class="fa-solid fa-xmark"></i> Clear</button>
+            `;
+            mainFileInput.parentNode.appendChild(ui);
+            
+            ui.querySelector('.remove-attachment-btn').onclick = (e) => {
+                e.preventDefault();
+                ui.remove();
+                mainFileInput.value = "";
+            };
+        }
+
+        if (loadingDiv) loadingDiv.style.display = 'none';
+        
+        if (container) {
+            const originalBorder = container.style.border;
+            const originalBg = container.style.background;
+            container.style.border = "1px solid #10b981";
+            container.style.background = "rgba(16, 185, 129, 0.08)";
+            setTimeout(() => {
+                container.style.border = originalBorder;
+                container.style.background = originalBg;
+            }, 3000);
+        }
+
+    } catch (err) {
+        console.error("Browser-based secure extraction failed:", err);
+        alert("Secure extraction failed: " + err.message);
+        if (loadingDiv) loadingDiv.style.display = 'none';
+    } finally {
+        if (fileInputEl) {
+            fileInputEl.disabled = false;
+            fileInputEl.value = ""; 
+        }
+    }
+}
+
+// --- Secure Client-Side PDF Password Prompt ---
+function promptForPdfPassword() {
+    return new Promise((resolve, reject) => {
+        const modal = document.getElementById('pdfPasswordModal');
+        const input = document.getElementById('pdfPasswordInput');
+        const submitBtn = document.getElementById('submitPdfPasswordBtn');
+        const cancelBtn = document.getElementById('cancelPdfPasswordBtn');
+        
+        if (!modal) {
+            const pwd = prompt("This PDF is password-protected. Please enter password:");
+            if (pwd === null) reject(new Error("Password prompt cancelled"));
+            else resolve(pwd);
+            return;
+        }
+        
+        input.value = '';
+        modal.classList.add('active');
+        
+        const cleanUp = () => {
+            modal.classList.remove('active');
+            submitBtn.removeEventListener('click', handleSubmit);
+            cancelBtn.removeEventListener('click', handleCancel);
+            input.removeEventListener('keydown', handleKeydown);
+        };
+        
+        const handleSubmit = () => {
+            const val = input.value;
+            cleanUp();
+            resolve(val);
+        };
+        
+        const handleCancel = () => {
+            cleanUp();
+            reject(new Error("Password input cancelled by user"));
+        };
+
+        const handleKeydown = (e) => {
+            if (e.key === 'Enter') {
+                handleSubmit();
+            }
+        };
+        
+        submitBtn.addEventListener('click', handleSubmit);
+        cancelBtn.addEventListener('click', handleCancel);
+        input.addEventListener('keydown', handleKeydown);
+        input.focus();
+    });
+}
+
+// --- Load PDF with password retry loop ---
+async function loadPdfWithPasswordHandling(pdfData) {
+    let password = '';
+    let doc = null;
+    let attempts = 0;
+    
+    while (attempts < 5) {
+        try {
+            const loadingTask = pdfjsLib.getDocument({
+                data: pdfData.slice(0),
+                password: password
+            });
+            doc = await loadingTask.promise;
+            break; // Success!
+        } catch (error) {
+            if (error.name === 'PasswordException' || error.message.toLowerCase().includes('password') || error.code === 1) {
+                attempts++;
+                try {
+                    password = await promptForPdfPassword();
+                } catch (cancelErr) {
+                    throw new Error("PDF decryption cancelled by user.");
+                }
+            } else {
+                throw error;
+            }
+        }
+    }
+    
+    if (!doc) {
+        throw new Error("Failed to decrypt PDF. Too many password attempts.");
+    }
+    
+    return doc;
+}
+
+// --- Text-based PDF extraction ---
+async function extractTextFromPdf(pdfDoc) {
+    let fullText = "";
+    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(" ");
+        fullText += pageText + "\n";
+    }
+    return fullText;
+}
+
+// --- Scanned PDF fallback via canvas rendering + Tesseract OCR ---
+async function ocrScannedPdf(pdfDoc, updateStatusCallback) {
+    let fullText = "";
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        if (updateStatusCallback) {
+            await updateStatusCallback(`Rendering page ${pageNum} for OCR...`, 50);
+        }
+        
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 2.0 }); // 2x scale for premium OCR accuracy
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        
+        await page.render({
+            canvasContext: ctx,
+            viewport: viewport
+        }).promise;
+        
+        if (updateStatusCallback) {
+            await updateStatusCallback(`Running OCR page ${pageNum} of ${pdfDoc.numPages}...`, 50);
+        }
+        
+        const worker = await Tesseract.createWorker('eng');
+        const ret = await worker.recognize(canvas);
+        fullText += ret.data.text + "\n";
+        await worker.terminate();
+    }
+    return fullText;
+}
+
+// --- Direct Image OCR ---
+async function runOcrOnImage(imageFile, updateStatusCallback) {
+    if (updateStatusCallback) {
+        await updateStatusCallback("Running Tesseract OCR on document image...", 50);
+    }
+    const worker = await Tesseract.createWorker('eng');
+    const ret = await worker.recognize(imageFile);
+    await worker.terminate();
+    return ret.data.text;
+}
+
+// --- Local offline Regex extraction rule-engine ---
+function localRegexParseSingle(text, type) {
+    const textLower = text.toLowerCase();
+    
+    // Helper to validate that an extracted code/number is not a date or keyword like "date"
+    const isValidIdentifier = (str) => {
+        if (!str) return false;
+        const clean = str.trim();
+        // Skip if it is the literal word "date" or "dt"
+        if (/^(?:date|dt|day|month|year)$/i.test(clean)) return false;
+        // Skip if it matches a date format (DD/MM/YYYY, YYYY-MM-DD, DD-MM-YYYY, DD.MM.YYYY etc.)
+        if (/^\d{2,4}[\/\-\.]\d{2}[\/\-\.]\d{2,4}$/.test(clean)) return false;
+        if (/^\d{4}[\/\-]\d{2,4}$/.test(clean)) return false;
+        // Skip if it's a month name or short month
+        if (/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)$/i.test(clean)) return false;
+        return true;
+    };
+
+    const result = {
+        extractedType: type,
+        title: "",
+        desc1: "",
+        accNumberFull: "",
+        bankNominee: "",
+        invAccountFull: "",
+        invNominee: "",
+        invMobile: "",
+        propId: "",
+        provName: "",
+        polNum: ""
+    };
+    
+    // 1. Identify Institution/Bank Name
+    if (textLower.includes("state bank of india") || textLower.includes(" sbi ")) {
+        result.title = "State Bank of India";
+        result.provName = "State Bank of India";
+    } else if (textLower.includes("hdfc bank") || textLower.includes("hdfc ")) {
+        result.title = "HDFC Bank Ltd.";
+        result.provName = "HDFC Bank Ltd.";
+    } else if (textLower.includes("icici bank") || textLower.includes("icici ")) {
+        result.title = "ICICI Bank Ltd.";
+        result.provName = "ICICI Bank Ltd.";
+    } else if (textLower.includes("axis bank") || textLower.includes("axis ")) {
+        result.title = "Axis Bank Ltd.";
+        result.provName = "Axis Bank Ltd.";
+    } else if (textLower.includes("kotak")) {
+        result.title = "Kotak Mahindra Bank";
+        result.provName = "Kotak Mahindra Bank";
+    } else if (textLower.includes("zerodha")) {
+        result.title = "Zerodha Broking Ltd.";
+    } else if (textLower.includes("groww")) {
+        result.title = "Groww Broking";
+    } else if (textLower.includes("upstox")) {
+        result.title = "Upstox Securities";
+    } else if (textLower.includes("lic of india") || textLower.includes("life insurance corporation")) {
+        result.title = "LIC of India";
+        result.provName = "Life Insurance Corporation of India (LIC)";
+    } else if (textLower.includes("hdfc ergo")) {
+        result.title = "HDFC Ergo General Insurance";
+        result.provName = "HDFC Ergo General Insurance";
+    } else if (textLower.includes("tata aia")) {
+        result.title = "Tata AIA Life Insurance";
+        result.provName = "Tata AIA Life Insurance";
+    } else if (textLower.includes("max life")) {
+        result.title = "Max Life Insurance";
+        result.provName = "Max Life Insurance";
+    } else {
+        // Fallback: try to extract a sensible header from text or first few lines
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        let foundHeader = false;
+        for (let i = 0; i < Math.min(lines.length, 5); i++) {
+            if (lines[i].toLowerCase().includes("statement") || lines[i].toLowerCase().includes("portfolio") || lines[i].toLowerCase().includes("account") || lines[i].toLowerCase().includes("policy")) {
+                result.title = lines[i];
+                result.provName = lines[i];
+                foundHeader = true;
+                break;
+            }
+        }
+        if (!foundHeader && lines.length > 0) {
+            result.title = lines[0].substring(0, 30);
+            result.provName = result.title;
+        } else if (!result.title) {
+            result.title = "Extracted Document";
+            result.provName = "Extracted Document";
+        }
+    }
+    
+    // 2. Account / Policy Numbers
+    // Improved regex patterns to handle dot '.', slashes, and complex spacings (e.g. Policy No. 123456789, Policy No.: 123456789, Policy/Proposal No: 123)
+    // Changing \s+ to \s* in prefixes to allow space-less variations (e.g. PolicyNo, AccNo, PolNo)
+    const accPatterns = [
+        /(?:account|a\/c|acct|acc|folio|dp\s*id|client\s*id|cust\s*id)(?:\s*no\b\.?|\s*number\b|\s*num\b\.?|\s*id\b\.?)?(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\-]+)/i,
+        /(?:acc\b\.?\s*no\b\.?|acc\b\.?\s*num\b\.?|folio\s*no\b\.?)(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\-]+)/i,
+        /number(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\-]{5,20})/i
+    ];
+    
+    for (let pattern of accPatterns) {
+        const globalRegex = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
+        let match;
+        while ((match = globalRegex.exec(text)) !== null) {
+            if (match[1] && isValidIdentifier(match[1])) {
+                const num = match[1].trim();
+                result.accNumberFull = num;
+                result.invAccountFull = num;
+                break;
+            }
+        }
+        if (result.accNumberFull) break;
+    }
+    
+    const policyPatterns = [
+        /(?:policy|loan|agreement|registry|deed|proposal|certificate)(?:\s*[\/\\&]\s*(?:proposal|policy|certificate|document))?(?:\s*no\b\.?|\s*number\b|\s*num\b\.?|\s*id\b\.?)?(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\/\\-_]+)/i,
+        /(?:pol\b\.?\s*no\b\.?|pol\b\.?\s*num\b\.?|policy\s*no\b\.?)(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\/\\-_]+)/i,
+        /(?:policy|loan|agreement|deed)(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\/\\-_]+)/i,
+        /\b(?:policy|loan|proposal|agreement)\s+([a-zA-Z0-9\-]{5,20})\b/i
+    ];
+    for (let pattern of policyPatterns) {
+        const globalRegex = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
+        let match;
+        while ((match = globalRegex.exec(text)) !== null) {
+            if (match[1] && isValidIdentifier(match[1])) {
+                const pnum = match[1].trim();
+                result.polNum = pnum;
+                result.propId = pnum;
+                break;
+            }
+        }
+        if (result.polNum) break;
+    }
+
+    // Heuristics for Policy Number: If still not found, search the text for a 6-22 char alphanumeric number (with at least 3 digits) near policy/insurance terms
+    if (!result.polNum) {
+        const insuranceKeywords = ["policy", "premium", "insurance", "insur", "receipt", "lic", "hdfc", "icici", "proposal", "term", "sum assured"];
+        const numRegex = /\b([a-zA-Z0-9\/\\-_]{6,22})\b/g;
+        let match;
+        let bestCandidate = "";
+        let minDistance = Infinity;
+
+        // Find all candidates in the text
+        const numberPositions = [];
+        while ((match = numRegex.exec(text)) !== null) {
+            const candidate = match[1];
+            
+            // Check if it contains at least 3 digits to avoid pure short codes or English words
+            const digitCount = (candidate.match(/\d/g) || []).length;
+            if (digitCount < 3) continue;
+            
+            // Avoid dates (e.g. DD/MM/YYYY or YYYY-MM-DD)
+            if (/^\d{2,4}[\/\-\.]\d{2}[\/\-\.]\d{2,4}$/.test(candidate)) continue;
+            
+            // Avoid phone numbers if they are 10 digits starting with 6-9 (those are mobile numbers)
+            if (/^[6-9]\d{9}$/.test(candidate)) continue;
+            
+            // Avoid common text layers or years like "2024-2025" or "2025-26"
+            if (/^\d{4}[\/\-]\d{2,4}$/.test(candidate)) continue;
+
+            numberPositions.push({ num: candidate, index: match.index });
+        }
+
+        if (numberPositions.length > 0) {
+            // Find positions of all insurance keywords
+            const kwPositions = [];
+            for (let kw of insuranceKeywords) {
+                let idx = textLower.indexOf(kw);
+                while (idx !== -1) {
+                    kwPositions.push(idx);
+                    idx = textLower.indexOf(kw, idx + 1);
+                }
+            }
+
+            // Find the candidate closest to any insurance keyword
+            for (let numPos of numberPositions) {
+                for (let kwPos of kwPositions) {
+                    const dist = Math.abs(numPos.index - kwPos);
+                    if (dist < minDistance && dist < 120) { // must be relatively close (within 120 chars)
+                        minDistance = dist;
+                        bestCandidate = numPos.num;
+                    }
+                }
+            }
+
+            if (bestCandidate) {
+                result.polNum = bestCandidate;
+                result.propId = bestCandidate;
+                console.log("[AI EXTRACT] Extracted policy number via insurance keyword proximity heuristic:", bestCandidate);
+            }
+        }
+    }
+
+    // Heuristics for Account Number: If still not found, search the text for a 6-22 char alphanumeric number (with at least 4 digits) near banking terms
+    if (!result.accNumberFull) {
+        const bankingKeywords = ["account", "a/c", "statement", "balance", "sbi", "hdfc", "icici", "axis", "kotak", "savings", "current", "deposit"];
+        const numRegex = /\b([a-zA-Z0-9\-]{6,22})\b/g;
+        let match;
+        let bestCandidate = "";
+        let minDistance = Infinity;
+
+        const numberPositions = [];
+        while ((match = numRegex.exec(text)) !== null) {
+            const candidate = match[1];
+            const digitCount = (candidate.match(/\d/g) || []).length;
+            if (digitCount < 4) continue; // Banking account numbers generally have at least 4 digits
+            
+            if (/^\d{2,4}[\/\-\.]\d{2}[\/\-\.]\d{2,4}$/.test(candidate)) continue;
+            if (/^[6-9]\d{9}$/.test(candidate)) continue; // mobile number
+            if (/^\d{4}[\/\-]\d{2,4}$/.test(candidate)) continue; // fiscal year
+
+            numberPositions.push({ num: candidate, index: match.index });
+        }
+
+        if (numberPositions.length > 0) {
+            const kwPositions = [];
+            for (let kw of bankingKeywords) {
+                let idx = textLower.indexOf(kw);
+                while (idx !== -1) {
+                    kwPositions.push(idx);
+                    idx = textLower.indexOf(kw, idx + 1);
+                }
+            }
+
+            for (let numPos of numberPositions) {
+                for (let kwPos of kwPositions) {
+                    const dist = Math.abs(numPos.index - kwPos);
+                    if (dist < minDistance && dist < 120) {
+                        minDistance = dist;
+                        bestCandidate = numPos.num;
+                    }
+                }
+            }
+
+            if (bestCandidate) {
+                result.accNumberFull = bestCandidate;
+                result.invAccountFull = bestCandidate;
+                console.log("[AI EXTRACT] Extracted account number via banking keyword proximity heuristic:", bestCandidate);
+            }
+        }
+    }
+    
+    // 3. Nominee Names
+    const nomineePatterns = [
+        /(?:nominee|beneficiary|successor|nominee name)(?:\s+name)?(?:\s*[:\-\#\s]\s*)([a-zA-Z\s]{3,30})(?:\r?\n|\t|$|relationship)/i,
+        /nomination(?:\s+in\s+favour\s+of)?(?:\s*[:\-\#\s]\s*)([a-zA-Z\s]{3,30})(?:\r?\n|\t|$|relationship)/i,
+        /nominee\s*([a-zA-Z\s]{3,30})/i
+    ];
+    for (let pattern of nomineePatterns) {
+        const match = text.match(pattern);
+        if (match && match[1]) {
+            const nominee = match[1].trim().replace(/\s+/g, ' ');
+            if (!["yes", "no", "registered", "name", "relation", "share", "date"].includes(nominee.toLowerCase())) {
+                result.bankNominee = nominee;
+                result.invNominee = nominee;
+                break;
+            }
+        }
+    }
+    
+    // 4. Mobile Number
+    const mobileMatch = text.match(/(?:\+91|91)?[6-9]\d{9}/);
+    if (mobileMatch) {
+        result.invMobile = mobileMatch[0];
+    }
+    
+    // 5. Setup descriptions based on type
+    if (type === 'banking') {
+        result.desc1 = textLower.includes("current") ? "Current Account" : 
+                       textLower.includes("fixed") || textLower.includes(" fd ") || textLower.includes("deposit") ? "Fixed Deposit (FD)" : 
+                       "Savings Account";
+    } else if (type === 'investment') {
+        result.desc1 = textLower.includes("mutual fund") || textLower.includes("cas mf") || textLower.includes("cams") ? "Mutual Funds Portfolio" : "Demat Account";
+    } else if (type === 'property') {
+        result.desc1 = textLower.includes("vehicle") || textLower.includes("car") || textLower.includes("motor") ? "Movable (Vehicle)" : "Immovable (Real Estate)";
+    } else if (type === 'liability') {
+        result.desc1 = textLower.includes("life") ? "Term Life Insurance" : 
+                       textLower.includes("health") || textLower.includes("medical") || textLower.includes("insurance") ? "Health Insurance" : 
+                       "Active Loan";
+    }
+
+    // 6. Cross-mapping fallback: synchronize primary identifiers across all ID fields so whatever form field is active, it gets populated.
+    const primaryId = result.polNum || result.accNumberFull || result.invAccountFull || result.propId;
+    if (primaryId) {
+        if (!result.polNum) result.polNum = primaryId;
+        if (!result.accNumberFull) result.accNumberFull = primaryId;
+        if (!result.invAccountFull) result.invAccountFull = primaryId;
+        if (!result.propId) result.propId = primaryId;
+    }
+    
+    return result;
+}
+
+function localRegexParse(text, type) {
+    if (type === 'investment') {
+        const textLower = text.toLowerCase();
+        
+        const isValidIdentifier = (str) => {
+            if (!str) return false;
+            const clean = str.trim();
+            if (/^(?:date|dt|day|month|year)$/i.test(clean)) return false;
+            if (/^\d{2,4}[\/\-\.]\d{2}[\/\-\.]\d{2,4}$/.test(clean)) return false;
+            if (/^\d{4}[\/\-]\d{2,4}$/.test(clean)) return false;
+            if (/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)$/i.test(clean)) return false;
+            return true;
+        };
+
+        const accounts = [];
+        const brokersList = [
+            { name: "Zerodha Broking Ltd.", keywords: ["zerodha", "kite"] },
+            { name: "Groww Broking", keywords: ["groww", "nextbillion"] },
+            { name: "Upstox Securities", keywords: ["upstox", "rksv"] },
+            { name: "Angel One", keywords: ["angel", "angelone"] },
+            { name: "ICICI Securities", keywords: ["icici direct", "icicidirect", "icici securities"] },
+            { name: "HDFC Securities", keywords: ["hdfc sec", "hdfcsec", "hdfc securities"] },
+            { name: "SBI Securities", keywords: ["sbi cap", "sbicap", "sbi securities"] },
+            { name: "Kotak Securities", keywords: ["kotak sec", "kotaksec", "kotak securities"] },
+            { name: "Motilal Oswal", keywords: ["motilal", "mosl"] },
+            { name: "5paisa", keywords: ["5paisa", "five paisa"] }
+        ];
+
+        const matches = [];
+        brokersList.forEach(broker => {
+            broker.keywords.forEach(kw => {
+                let idx = textLower.indexOf(kw);
+                while (idx !== -1) {
+                    matches.push({ broker: broker.name, index: idx });
+                    idx = textLower.indexOf(kw, idx + 1);
+                }
+            });
+        });
+
+        matches.sort((a, b) => a.index - b.index);
+
+        const distinctMatches = [];
+        let lastIdx = -999;
+        matches.forEach(m => {
+            if (m.index - lastIdx > 150) {
+                distinctMatches.push(m);
+                lastIdx = m.index;
+            }
+        });
+
+        distinctMatches.forEach(m => {
+            const start = Math.max(0, m.index - 100);
+            const end = Math.min(text.length, m.index + 200);
+            const windowText = text.substring(start, end);
+            
+            let accNum = "";
+            const accRegexes = [
+                /(?:account|a\/c|acct|acc|folio|dp\s*id|client\s*id|cust\s*id)(?:\s*no\b\.?|\s*number\b|\s*num\b\.?|\s*id\b\.?)?(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\-]+)/i,
+                /(?:acc\b\.?\s*no\b\.?|acc\b\.?\s*num\b\.?|folio\s*no\b\.?)(?:\s*[:\-\#\.\s]\s*)([a-zA-Z0-9\-]+)/i
+            ];
+            for (let r of accRegexes) {
+                const match = windowText.match(r);
+                if (match && match[1] && isValidIdentifier(match[1])) {
+                    accNum = match[1].trim();
+                    break;
+                }
+            }
+
+            let nominee = "";
+            const nomRegexes = [
+                /(?:nominee|beneficiary|successor|nominee name)(?:\s+name)?(?:\s*[:\-\#\s]\s*)([a-zA-Z\s]{3,30})/i,
+                /nominee\s*([a-zA-Z\s]{3,30})/i
+            ];
+            for (let r of nomRegexes) {
+                const match = windowText.match(r);
+                if (match && match[1]) {
+                    const nomVal = match[1].trim().replace(/\s+/g, ' ');
+                    if (!["yes", "no", "registered", "name", "relation", "share", "date"].includes(nomVal.toLowerCase())) {
+                        nominee = nomVal;
+                        break;
+                    }
+                }
+            }
+
+            let mobile = "";
+            const mobMatch = windowText.match(/(?:\+91|91)?[6-9]\d{9}/);
+            if (mobMatch) {
+                mobile = mobMatch[0];
+            }
+
+            if (accNum) {
+                accounts.push({
+                    title: m.broker,
+                    desc1: "Demat Account",
+                    invAccountFull: accNum,
+                    invNominee: nominee,
+                    invMobile: mobile
+                });
+            }
+        });
+
+        if (accounts.length === 0) {
+            const single = localRegexParseSingle(text, type);
+            accounts.push({
+                title: single.title || "Extracted Investment Broker",
+                desc1: single.desc1 || "Demat Account",
+                invAccountFull: single.invAccountFull || "12345678",
+                invNominee: single.invNominee || "",
+                invMobile: single.invMobile || ""
+            });
+        }
+
+        return {
+            extractedType: 'investment',
+            accounts: accounts
+        };
+    } else {
+        return localRegexParseSingle(text, type);
+    }
+}
+
+function switchInvestmentMode(mode) {
+    const manualForm = document.getElementById('investmentManualForm');
+    const aiForm = document.getElementById('investmentAiForm');
+    const manualBtn = document.getElementById('manualModeBtn');
+    const aiBtn = document.getElementById('aiModeBtn');
+    const submitBtn = document.querySelector('#addDataForm button[type="submit"]');
+
+    if (!manualForm || !aiForm) return;
+
+    const manualInputs = manualForm.querySelectorAll('input[required]');
+
+    if (mode === 'manual') {
+        manualForm.style.display = 'block';
+        aiForm.style.display = 'none';
+        
+        if (manualBtn) {
+            manualBtn.classList.add('active');
+            manualBtn.style.background = 'rgba(96, 165, 250, 0.15)';
+            manualBtn.style.color = 'var(--text-main)';
+            manualBtn.style.border = '1px solid rgba(96, 165, 250, 0.3)';
+        }
+        if (aiBtn) {
+            aiBtn.classList.remove('active');
+            aiBtn.style.background = 'transparent';
+            aiBtn.style.color = 'var(--text-muted)';
+            aiBtn.style.border = 'none';
+        }
+        
+        manualInputs.forEach(input => {
+            input.setAttribute('required', 'true');
+        });
+
+        if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Encrypt & Save';
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+        }
+    } else {
+        manualForm.style.display = 'none';
+        aiForm.style.display = 'block';
+        
+        if (aiBtn) {
+            aiBtn.classList.add('active');
+            aiBtn.style.background = 'rgba(96, 165, 250, 0.15)';
+            aiBtn.style.color = 'var(--text-main)';
+            aiBtn.style.border = '1px solid rgba(96, 165, 250, 0.3)';
+        }
+        if (manualBtn) {
+            manualBtn.classList.remove('active');
+            manualBtn.style.background = 'transparent';
+            manualBtn.style.color = 'var(--text-muted)';
+            manualBtn.style.border = 'none';
+        }
+
+        manualInputs.forEach(input => {
+            input.removeAttribute('required');
+        });
+
+        if (submitBtn) {
+            const checkboxes = document.querySelectorAll('.ai-extracted-checkbox');
+            const checkedCount = Array.from(checkboxes).filter(c => c.checked).length;
+            
+            if (window.lastExtractedAccounts && window.lastExtractedAccounts.length > 0) {
+                submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Encrypt & Save ${checkedCount} Account(s)`;
+                submitBtn.disabled = checkedCount === 0;
+                submitBtn.style.opacity = checkedCount === 0 ? "0.5" : "1";
+            } else {
+                submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Encrypt & Save';
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+            }
+        }
+    }
+}
+
+function simulateAiExtraction(fileName, type) {
+    return localRegexParse(fileName.replace(/_/g, ' ') + " account number 123456789 nominee Vijay Kumar", type);
+}
+
+function applyExtractedFields(data, type) {
+    if (!data) return;
+    
+    const highlightField = (el) => {
+        if (!el) return;
+        el.classList.add('highlight-autofill');
+        setTimeout(() => el.classList.remove('highlight-autofill'), 2000);
+    };
+
+    if (type === 'banking') {
+        const bankName = document.getElementById('bankName');
+        const accType = document.getElementById('accType');
+        const accNumber = document.getElementById('accNumber');
+        const bankNominee = document.getElementById('bankNominee');
+        
+        if (bankName) { bankName.value = data.title || ""; highlightField(bankName); }
+        if (accType && data.desc1) {
+            for (let opt of accType.options) {
+                if (opt.text.toLowerCase().includes(data.desc1.toLowerCase()) || data.desc1.toLowerCase().includes(opt.text.toLowerCase())) {
+                    accType.value = opt.text;
+                    break;
+                }
+            }
+            highlightField(accType);
+        }
+        if (accNumber) { accNumber.value = data.accNumberFull || ""; highlightField(accNumber); }
+        if (bankNominee) { bankNominee.value = data.bankNominee || ""; highlightField(bankNominee); }
+        
+    } else if (type === 'investment') {
+        const aiModeBtn = document.getElementById('aiModeBtn');
+        const isAiMode = aiModeBtn && aiModeBtn.classList.contains('active');
+
+        if (isAiMode && data.accounts) {
+            window.lastExtractedAccounts = data.accounts;
+            const reviewContainer = document.getElementById('aiExtractedReviewContainer');
+            const listContainer = document.getElementById('aiExtractedAccountsList');
+            const submitBtn = document.querySelector('#addDataForm button[type="submit"]');
+
+            if (listContainer) {
+                listContainer.innerHTML = '';
+                
+                data.accounts.forEach((acc, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'extracted-account-card';
+                    card.style = "background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 0.75rem; display: flex; align-items: flex-start; gap: 0.75rem; transition: all 0.2s; margin-bottom: 0.5rem;";
+                    
+                    card.innerHTML = `
+                        <input type="checkbox" class="ai-extracted-checkbox" data-idx="${idx}" checked style="width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); cursor: pointer; margin-top: 2px;">
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                                <span style="font-weight: 600; color: var(--text-main); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${acc.title}</span>
+                                <span style="font-size: 0.75rem; background: rgba(96, 165, 250, 0.15); color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-weight: 500;">${acc.desc1}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 2px;">
+                                <span><i class="fa-solid fa-hashtag" style="font-size: 0.7rem; width: 14px;"></i> A/C: ${acc.invAccountFull}</span>
+                                ${acc.invNominee ? `<span><i class="fa-solid fa-user-shield" style="font-size: 0.7rem; width: 14px;"></i> Nominee: ${acc.invNominee}</span>` : ''}
+                                ${acc.invMobile ? `<span><i class="fa-solid fa-mobile-screen" style="font-size: 0.7rem; width: 14px;"></i> Mobile: ${acc.invMobile}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                    
+                    card.onmouseenter = () => card.style.background = "rgba(255,255,255,0.06)";
+                    card.onmouseleave = () => card.style.background = "rgba(255,255,255,0.03)";
+                    
+                    const cb = card.querySelector('.ai-extracted-checkbox');
+                    cb.onchange = () => {
+                        const checkboxes = document.querySelectorAll('.ai-extracted-checkbox');
+                        const checkedCount = Array.from(checkboxes).filter(c => c.checked).length;
+                        
+                        if (submitBtn) {
+                            submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Encrypt & Save ${checkedCount} Account(s)`;
+                            submitBtn.disabled = checkedCount === 0;
+                            submitBtn.style.opacity = checkedCount === 0 ? "0.5" : "1";
+                        }
+                    };
+                    
+                    listContainer.appendChild(card);
+                });
+            }
+            
+            if (reviewContainer) {
+                reviewContainer.style.display = 'block';
+            }
+
+            if (submitBtn) {
+                submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Encrypt & Save ${data.accounts.length} Account(s)`;
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+            }
+        } else {
+            const invProvider = document.getElementById('invProvider');
+            const invType = document.getElementById('invType');
+            const invAccount = document.getElementById('invAccount');
+            const invNominee = document.getElementById('invNominee');
+            const invMobile = document.getElementById('invMobile');
+            
+            const source = (data.accounts && data.accounts.length > 0) ? data.accounts[0] : data;
+            
+            if (invProvider) { invProvider.value = source.title || ""; highlightField(invProvider); }
+            if (invType && source.desc1) {
+                for (let opt of invType.options) {
+                    if (opt.text.toLowerCase().includes(source.desc1.toLowerCase()) || source.desc1.toLowerCase().includes(opt.text.toLowerCase())) {
+                        invType.value = opt.text;
+                        break;
+                    }
+                }
+                highlightField(invType);
+            }
+            if (invAccount) { invAccount.value = source.invAccountFull || source.invAccount || ""; highlightField(invAccount); }
+            if (invNominee) { invNominee.value = source.invNominee || ""; highlightField(invNominee); }
+            if (invMobile) { invMobile.value = source.invMobile || ""; highlightField(invMobile); }
+        }
+        
+    } else if (type === 'property') {
+        const propType = document.getElementById('propType');
+        const propDesc = document.getElementById('propDesc');
+        const propId = document.getElementById('propId');
+        
+        if (propType && data.title) {
+            for (let opt of propType.options) {
+                if (opt.text.toLowerCase().includes(data.title.toLowerCase()) || data.title.toLowerCase().includes(opt.text.toLowerCase())) {
+                    propType.value = opt.text;
+                    break;
+                }
+            }
+            highlightField(propType);
+        }
+        if (propDesc) { propDesc.value = data.desc1 || ""; highlightField(propDesc); }
+        if (propId) { propId.value = data.propId || ""; highlightField(propId); }
+    } else if (type === 'liability') {
+        const liabType = document.getElementById('liabType');
+        const provName = document.getElementById('provName');
+        const polNum = document.getElementById('polNum');
+        
+        if (liabType && data.title) {
+            for (let opt of liabType.options) {
+                if (opt.text.toLowerCase().includes(data.title.toLowerCase()) || data.title.toLowerCase().includes(opt.text.toLowerCase())) {
+                    liabType.value = opt.text;
+                    break;
+                }
+            }
+            highlightField(liabType);
+        }
+        if (provName) { provName.value = data.provName || ""; highlightField(provName); }
+        if (polNum) { polNum.value = data.polNum || ""; highlightField(polNum); }
+    }
+}
+
+// Expose functions globally
+window.getAiContainerHtml = getAiContainerHtml;
+window.triggerAiExtraction = triggerAiExtraction;
+window.simulateAiExtraction = simulateAiExtraction;
+window.applyExtractedFields = applyExtractedFields;
+window.promptForPdfPassword = promptForPdfPassword;
+window.loadPdfWithPasswordHandling = loadPdfWithPasswordHandling;
+window.extractTextFromPdf = extractTextFromPdf;
+window.ocrScannedPdf = ocrScannedPdf;
+window.runOcrOnImage = runOcrOnImage;
+window.localRegexParse = localRegexParse;
+window.localRegexParseSingle = localRegexParseSingle;
+window.switchInvestmentMode = switchInvestmentMode;
+
+window.toggleSecretReveal = function(secretVal) {
+    const span = document.getElementById('secretRevealSpan');
+    const btn = document.getElementById('revealSecretBtn');
+    if (!span || !btn) return;
+    if (span.style.webkitTextSecurity === 'none' || span.style.textSecurity === 'none') {
+        span.style.webkitTextSecurity = 'disc';
+        span.style.textSecurity = 'disc';
+        span.style.letterSpacing = '2px';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i> Show';
+    } else {
+        span.style.webkitTextSecurity = 'none';
+        span.style.textSecurity = 'none';
+        span.style.letterSpacing = 'normal';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Hide';
+    }
+};
+
+window.copyToClipboard = function(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check" style="color: #10b981;"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = originalHtml; }, 1500);
+    }).catch(err => { console.error("Copy failed:", err); });
+};
+
 

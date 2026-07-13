@@ -5,11 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | The Last Words</title>
-    <link rel="stylesheet" href="styles.css?v=33">
+    <link rel="stylesheet" href="styles.css?v=51">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PDF.js and Tesseract.js libraries for browser-based text extraction & OCR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
     <style id="paperThemeStyles">
         .paper-theme textarea {
             background-image: url('paper_texture.png') !important;
@@ -40,14 +49,11 @@
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <img src="logo.png" alt="The Last Words Logo"
-                    style="height: auto; width: auto; max-width: 100%; max-height: 240px; object-fit: contain; margin: 0 auto; display: block;">
+                    style="width: 100%; height: 180px; object-fit: cover; display: block; margin: 0;">
             </div>
             <nav class="sidebar-nav">
                 <a class="nav-item active" onclick="switchSection('overview')">
                     <i class="fa-solid fa-chart-pie"></i> Overview
-                </a>
-                <a class="nav-item" onclick="switchSection('will')">
-                    <i class="fa-solid fa-file-signature"></i> Legal Will
                 </a>
                 <a class="nav-item" onclick="switchSection('banking')">
                     <i class="fa-solid fa-building-columns"></i> Banking & Finance
@@ -67,6 +73,9 @@
                 <a class="nav-item" onclick="switchSection('heirs')">
                     <i class="fa-solid fa-users"></i> Legal Heirs
                 </a>
+                <a class="nav-item" onclick="switchSection('will')">
+                    <i class="fa-solid fa-file-signature"></i> Legal Will
+                </a>
                 <a class="nav-item" onclick="switchSection('lastwords')">
                     <i class="fa-solid fa-microphone-lines"></i> The Last Words
                 </a>
@@ -85,6 +94,9 @@
                     <h3 id="greeting">Welcome to your secure vault, User.</h3>
                 </div>
                 <div class="user-profile" style="display: flex; gap: 1.5rem; align-items: center;">
+                    <button id="openAiSettingsBtn" title="AI Auto-Fill Settings" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: var(--text-main); cursor: pointer; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.1); outline: none;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
                     <div class="avatar"
                         style="width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, #8b0000, #00008b); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
                         <i class="fa-solid fa-user"></i>
@@ -170,7 +182,7 @@
                 <div class="section-header">
                     <div>
                         <h2>Legal Will</h2>
-                        <p>Document your legally binding will and designate your executors.</p>
+                        <p>Document your legally binding will and designate your executors. <a href="#" onclick="openWillDisclaimerModal(true)" style="color: #60a5fa; text-decoration: underline; margin-left: 10px; font-weight: 500;"><i class="fa-solid fa-scale-balanced"></i> View Legal Advisory</a></p>
                     </div>
                 </div>
                 <div class="glass-card" style="margin-bottom: 2rem; max-width: 33%; margin-left: auto; margin-right: auto;">
@@ -221,6 +233,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('banking', 'sample', this)">Edit</button>
@@ -239,6 +252,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('banking', 'sample', this)">Edit</button>
@@ -272,6 +286,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('investment', 'sample', this)">Edit</button>
@@ -290,6 +305,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('investment', 'sample', this)">Edit</button>
@@ -324,6 +340,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('property', 'sample', this)">Edit</button>
@@ -358,6 +375,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('liability', 'sample', this)">Edit</button>
@@ -389,6 +407,7 @@
                         <div class="data-value">primary.user@gmail.com</div>
                         <div class="data-value sec">Credentials Encrypted</div>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('digital', 'sample', this)">Edit</button>
@@ -424,6 +443,7 @@
                             style="margin-top: 0.5rem; font-size: 0.8rem; color: #60a5fa; display: inline-block; text-decoration: none;"><i
                                 class="fa-solid fa-paperclip"></i>1 Attachment (Secured)</a>
                         <div class="card-actions" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                            <button style="padding: 0.3rem 0.5rem; background:rgba(96, 165, 250, 0.1); color:#60a5fa; border:1px solid rgba(96, 165, 250, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;" onclick="event.stopPropagation(); openInfoModal(this.closest('.data-card'), 'sample')"><i class="fa-solid fa-eye"></i> View</button>
                             <button
                                 style="padding: 0.3rem 0.5rem; background:rgba(139, 0, 0, 0.05); color:var(--primary); border:1px solid rgba(139, 0, 0, 0.3); border-radius:4px; font-size:0.8rem; cursor:pointer;"
                                 onclick="event.stopPropagation(); openAddModal('heir', 'sample', this)">Edit</button>
@@ -566,9 +586,310 @@
         </div>
     </div>
 
+    <!-- AI Settings Modal -->
+    <div id="aiSettingsModal" class="modal-overlay">
+        <div class="modal-content glass-effect" style="max-width: 500px;">
+            <span class="close-btn" id="closeAiSettingsBtn">&times;</span>
+            <div class="auth-header" style="margin-bottom: 1rem;">
+                <h2 style="color: var(--text-main); font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color: #60a5fa;"></i> AI Auto-Fill Settings</h2>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.45;">
+                To enable live parsing of real financial statements and insurance policies, enter a personal Google Gemini API Key. Your key is stored strictly on your local browser.
+            </p>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="geminiApiKey" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">Gemini API Key</label>
+                <input type="password" id="geminiApiKey" placeholder="AIzaSy..." style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main); font-family: monospace;">
+                <small style="color: var(--text-muted); display: block; margin-top: 0.5rem; font-size: 0.8rem;">
+                    Don't have a key? Get a free one instantly from <a href="https://aistudio.google.com/" target="_blank" style="color: #60a5fa; text-decoration: underline;">Google AI Studio</a>.
+                </small>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="button" class="btn-primary" id="saveAiSettingsBtn" style="flex: 1; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+                <button type="button" class="btn-secondary" id="cancelAiSettingsBtn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Password Input Modal -->
+    <div id="pdfPasswordModal" class="modal-overlay">
+        <div class="modal-content glass-effect" style="max-width: 400px;">
+            <div class="auth-header" style="margin-bottom: 1rem;">
+                <h2 style="color: var(--text-main); font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-lock" style="color: #f59e0b;"></i> Password Protected PDF</h2>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.45;">
+                This PDF is encrypted. Please provide the password to parse and auto-fill your fields securely in-memory.
+            </p>
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="pdfPasswordInput" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">PDF Password</label>
+                <input type="password" id="pdfPasswordInput" placeholder="Enter PDF password..." style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-main);">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="button" class="btn-primary" id="submitPdfPasswordBtn" style="flex: 1; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;"><i class="fa-solid fa-unlock"></i> Unlock & Parse</button>
+                <button type="button" class="btn-secondary" id="cancelPdfPasswordBtn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legal Will Disclaimer Modal -->
+    <div id="willDisclaimerModal" class="modal-overlay" style="z-index: 1100;">
+        <div class="modal-content glass-effect" style="max-width: 650px; width: 95%; display: flex; flex-direction: column; max-height: 90vh;">
+            <div class="auth-header" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; text-align: left; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #c2410c; font-size: 2rem;"></i>
+                <h2 style="color: #c2410c; font-size: 1.5rem; margin: 0; font-family: 'Playfair Display', serif;">Legal Advisory</h2>
+            </div>
+            
+            <div class="will-disclaimer-scroll">
+                <h3 style="font-size: 1.2rem; margin-bottom: 1rem; font-weight: 700;">Making Your Digital Will Legally Valid</h3>
+                
+                <p style="background: rgba(194, 65, 12, 0.1); border-left: 4px solid #c2410c; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; font-weight: 600; color: #9a3412;">
+                    A digital or soft copy of a Will <strong>holds no legal validity</strong> in India. To ensure your beneficiaries can seamlessly inherit your assets and avoid intense legal battles, this digitally generated draft <strong>must be converted into a physical document</strong> and executed strictly according to Indian statutory laws.
+                </p>
+
+                <h4 style="font-size: 1.05rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--glass-border); padding-bottom: 4px;">1. Why a Digital Copy is Not Legally Recognized</h4>
+                <p style="margin-bottom: 0.8rem;">Even if you sign this digital document electronically, Indian law explicitly disqualifies electronic Wills.</p>
+                <ul style="margin-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: disc;">
+                    <li style="margin-bottom: 0.5rem;"><strong>Section 1(4) read with the First Schedule of the Information Technology Act, 2000:</strong> This law explicitly states that electronic records and digital signatures <strong>do not apply to Wills</strong> or any other testamentary dispositions. A digital file (PDF, word document, or email) cannot be recognized by a court of law.</li>
+                </ul>
+
+                <h4 style="font-size: 1.05rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--glass-border); padding-bottom: 4px;">2. The Legal Requirements for a Valid Will</h4>
+                <p style="margin-bottom: 0.8rem;">For this draft to become a legally binding document, it must satisfy the strict requirements of <strong>Section 63 of the Indian Succession Act, 1925</strong>. Under this section, a Will is only valid when it meets the following physical criteria:</p>
+                <ul style="margin-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: disc;">
+                    <li style="margin-bottom: 0.5rem;"><strong>Physical Printout:</strong> The Will must be printed on physical paper (plain white paper is legally acceptable).</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Testator's Signature:</strong> The Testator (the person making the Will) must physically sign or affix their thumb impression (<em>wet-ink signature</em>) at the bottom of <strong>every single page</strong> to prevent tampering.</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Two Witnesses:</strong> The Will must be signed by at least <strong>two independent witnesses</strong>. They must physically see the Testator sign the Will, and they must sign the document in the presence of the Testator and each other.</li>
+                </ul>
+
+                <h4 style="font-size: 1.05rem; margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--glass-border); padding-bottom: 4px;">3. Recommended: Registering the Will</h4>
+                <p style="margin-bottom: 0.8rem;">While registration of a Will is optional under Section 18 of the Registration Act, 1908, <strong>it is highly recommended</strong> to protect your beneficiaries.</p>
+                <h5 style="font-size: 0.95rem; margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 600;">Why You Should Register Your Printed Will:</h5>
+                <ul style="margin-left: 1.5rem; margin-bottom: 1rem; list-style-type: disc;">
+                    <li style="margin-bottom: 0.4rem;"><strong>Proof of Authenticity:</strong> Registration happens directly before a government official (Sub-Registrar). This makes it incredibly difficult for disgruntled relatives to claim the Will is fake or forged in the future.</li>
+                    <li style="margin-bottom: 0.4rem;"><strong>Proof of Sound Mind:</strong> The Sub-Registrar personally verifies the identity and mental fitness of the Testator at the time of registration, minimizing future claims that the Testator was coerced or mentally unstable.</li>
+                    <li style="margin-bottom: 0.4rem;"><strong>Safe Custody:</strong> The original Will is safely deposited in the government’s registration registry. If the physical copy gets lost, destroyed, or stolen, your beneficiaries can easily obtain an official certified copy from the Registrar's office.</li>
+                </ul>
+                <h5 style="font-size: 0.95rem; margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 600;">How to Register:</h5>
+                <p style="margin-bottom: 1.5rem;">Once the physical copy is signed by you and your two witnesses, you must book an appointment at the local <strong>Sub-Registrar’s office</strong> (where you reside or where your immovable property is located). You, along with the same two witnesses, must appear in person before the Sub-Registrar to complete the process.</p>
+
+                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 1rem; border-radius: 8px; color: var(--text-main); margin-top: 1.5rem; line-height: 1.5;">
+                    <span style="font-weight: 700; color: #d97706; display: flex; align-items: center; gap: 6px; margin-bottom: 0.3rem;"><i class="fa-solid fa-circle-exclamation"></i> A Note on Nominees:</span>
+                    A nominee is merely a trustee, <strong>not the legal owner</strong> of your assets. To transfer absolute ownership of your properties, bank accounts, and investments to your intended beneficiaries, a valid, physical, and signed Will is an absolute legal necessity.
+                </div>
+            </div>
+
+            <!-- Consent Checkbox -->
+            <div id="willDisclaimerConsentArea" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.02); border: 1px solid var(--glass-border); border-radius: 8px;">
+                <label style="display: flex; gap: 12px; align-items: flex-start; cursor: pointer; color: var(--text-main); font-weight: 500; font-size: 0.9rem; line-height: 1.4;">
+                    <input type="checkbox" id="agreeWillDisclaimer" style="margin-top: 3px; width: 18px; height: 18px; cursor: pointer;">
+                    <span>I have read, understood, and accept this Legal Advisory. I understand that this digital draft must be physically printed, signed, and witnessed to hold legal validity.</span>
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 1rem; border-top: 1px solid var(--glass-border); padding-top: 1.25rem;">
+                <button type="button" class="btn-primary" id="agreeWillBtn" style="flex: 1; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; opacity: 0.5; cursor: not-allowed;" disabled>Agree & Proceed</button>
+                <button type="button" class="btn-secondary" id="declineWillBtn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-main); cursor: pointer; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Direct, synchronous script to manage AI settings modal. This is placed in a non-module 
+         script tag to guarantee it executes immediately and is resilient against any deferred loading 
+         issues or offline Firebase connection failures. -->
+    <script>
+        (function() {
+            function openAiSettingsModal() {
+                var modal = document.getElementById('aiSettingsModal');
+                var input = document.getElementById('geminiApiKey');
+                if (modal) {
+                    modal.classList.add('active');
+                    if (input) {
+                        input.value = localStorage.getItem('gemini_api_key') || '';
+                    }
+                }
+            }
+
+            function closeAiSettingsModal() {
+                var modal = document.getElementById('aiSettingsModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                }
+            }
+
+            function saveAiSettings() {
+                var input = document.getElementById('geminiApiKey');
+                if (input) {
+                    var val = input.value.trim();
+                    if (val) {
+                        localStorage.setItem('gemini_api_key', val);
+                        alert("Gemini API Key saved successfully to your secure local storage!");
+                    } else {
+                        localStorage.removeItem('gemini_api_key');
+                        alert("Gemini API Key removed. The system will fall back to local sandbox mock simulation.");
+                    }
+                }
+                closeAiSettingsModal();
+                
+                // Dynamically update the AI warning box if present in the active DOM
+                var warningBox = document.getElementById('aiKeyWarning');
+                if (warningBox) {
+                    var hasKey = !!localStorage.getItem('gemini_api_key');
+                    warningBox.style.display = hasKey ? 'none' : 'flex';
+                }
+            }
+
+            function openWillDisclaimerModal(isReviewOnly) {
+                console.log("openWillDisclaimerModal: active, isReviewOnly =", isReviewOnly);
+                var modal = document.getElementById('willDisclaimerModal');
+                console.log("openWillDisclaimerModal: found modal element:", modal);
+                var consentArea = document.getElementById('willDisclaimerConsentArea');
+                var agreeBtn = document.getElementById('agreeWillBtn');
+                var declineBtn = document.getElementById('declineWillBtn');
+                var checkbox = document.getElementById('agreeWillDisclaimer');
+                
+                if (modal) {
+                    modal.style.display = 'flex';
+                    modal.style.opacity = '1';
+                    modal.classList.add('active');
+                    if (isReviewOnly === true) {
+                        if (consentArea) consentArea.style.display = 'none';
+                        if (declineBtn) declineBtn.style.display = 'none';
+                        if (agreeBtn) {
+                            agreeBtn.innerText = 'Close';
+                            agreeBtn.disabled = false;
+                            agreeBtn.style.opacity = '1';
+                            agreeBtn.style.cursor = 'pointer';
+                        }
+                    } else {
+                        if (consentArea) consentArea.style.display = 'block';
+                        if (declineBtn) declineBtn.style.display = 'block';
+                        if (checkbox) checkbox.checked = false;
+                        if (agreeBtn) {
+                            agreeBtn.innerText = 'Agree & Proceed';
+                            agreeBtn.disabled = true;
+                            agreeBtn.style.opacity = '0.5';
+                            agreeBtn.style.cursor = 'not-allowed';
+                        }
+                    }
+                } else {
+                    console.error("openWillDisclaimerModal: modal element is null!");
+                }
+            }
+
+            function closeWillDisclaimerModal() {
+                var modal = document.getElementById('willDisclaimerModal');
+                console.log("closeWillDisclaimerModal: active");
+                if (modal) {
+                    modal.style.opacity = '0';
+                    modal.classList.remove('active');
+                    setTimeout(function() {
+                        if (modal.style.opacity === '0') {
+                            modal.style.display = 'none';
+                        }
+                    }, 300);
+                }
+            }
+
+            // Expose globally so that any other scripts or attributes can access them
+            window.openAiSettingsModal = openAiSettingsModal;
+            window.closeAiSettingsModal = closeAiSettingsModal;
+            window.saveAiSettings = saveAiSettings;
+            window.openWillDisclaimerModal = openWillDisclaimerModal;
+            window.closeWillDisclaimerModal = closeWillDisclaimerModal;
+
+            // Bind click events using a robust init function to handle cases where DOM is already loaded
+            function initBindings() {
+                var openBtn = document.getElementById('openAiSettingsBtn');
+                if (openBtn) {
+                    openBtn.addEventListener('click', openAiSettingsModal);
+                }
+                
+                var closeBtn = document.getElementById('closeAiSettingsBtn');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', closeAiSettingsModal);
+                }
+
+                var cancelBtn = document.getElementById('cancelAiSettingsBtn');
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', closeAiSettingsModal);
+                }
+
+                var saveBtn = document.getElementById('saveAiSettingsBtn');
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', saveAiSettings);
+                }
+
+                // Will disclaimer specific bindings
+                var checkbox = document.getElementById('agreeWillDisclaimer');
+                var agreeBtn = document.getElementById('agreeWillBtn');
+                if (checkbox && agreeBtn) {
+                    checkbox.addEventListener('change', function() {
+                        if (agreeBtn.innerText === 'Close') return;
+                        if (checkbox.checked) {
+                            agreeBtn.disabled = false;
+                            agreeBtn.style.opacity = '1';
+                            agreeBtn.style.cursor = 'pointer';
+                        } else {
+                            agreeBtn.disabled = true;
+                            agreeBtn.style.opacity = '0.5';
+                            agreeBtn.style.cursor = 'not-allowed';
+                        }
+                    });
+                }
+
+                if (agreeBtn) {
+                    agreeBtn.addEventListener('click', function() {
+                        console.log("agreeBtn clicked: text =", agreeBtn.innerText);
+                        if (agreeBtn.innerText === 'Close') {
+                            closeWillDisclaimerModal();
+                        } else {
+                            try {
+                                localStorage.setItem('will_disclaimer_accepted', 'true');
+                            } catch(e) {
+                                console.warn("localStorage setItem block detected");
+                                window.will_disclaimer_accepted = 'true';
+                            }
+                            window.will_disclaimer_accepted_this_action = true;
+                            closeWillDisclaimerModal();
+                            if (window.showEditForm) {
+                                window.showEditForm('will');
+                            }
+                        }
+                    });
+                }
+                
+                var declineBtn = document.getElementById('declineWillBtn');
+                if (declineBtn) {
+                    declineBtn.addEventListener('click', function() {
+                        closeWillDisclaimerModal();
+                    });
+                }
+
+                // Handle outside overlay click specifically for modals
+                window.addEventListener('click', function(e) {
+                    var aiSettingsModal = document.getElementById('aiSettingsModal');
+                    if (e.target === aiSettingsModal) {
+                        closeAiSettingsModal();
+                    }
+                    var disclaimerModal = document.getElementById('willDisclaimerModal');
+                    if (e.target === disclaimerModal) {
+                        var agreeBtn = document.getElementById('agreeWillBtn');
+                        if (agreeBtn && agreeBtn.innerText === 'Close') {
+                            closeWillDisclaimerModal();
+                        }
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initBindings);
+            } else {
+                initBindings();
+            }
+        })();
+    </script>
+
     <script src="crypto.js"></script>
     <script type="module" src="app.js"></script>
-    <script type="module" src="dashboard_main.js?v=36"></script>
+    <script type="module" src="dashboard_main.js?v=45"></script>
 </body>
 
 </html>
